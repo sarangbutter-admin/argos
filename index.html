@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Royal Sarbut</title><meta name="description" content="Royal Sarbut loyalty card platform (demo)">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root{--bg:#f6f1e9;--ink:#231815;--muted:#6e615b;--line:#e5ddd2;--brand:#b73700;--surface:#fff;--ok:#2f7d4a;--bad:#b91c1c}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+#app{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+h1{font:900 clamp(2rem,8vw,3.2rem)/1.05 'Fraunces',Georgia,serif;margin:8px 0 10px;letter-spacing:-.02em;color:var(--brand)}
+h2{font:800 1.5rem/1.2 'Fraunces',Georgia,serif;margin:12px 0}h3{font-size:.8rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:26px 0 8px}
+.hero p{max-width:52ch;color:var(--muted);font-size:1.05rem}
+.tiles{display:grid;gap:10px;margin:18px 0}@media(min-width:600px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:18px;padding:16px;cursor:pointer;font:inherit;color:inherit;min-height:96px}
+.tile b{display:block;font-size:1.05rem}.tile span{color:var(--muted);font-size:.88rem}.tile:hover,.tile:focus-visible{border-color:var(--brand);outline:none}
+.lb{display:block;font-size:.85rem;font-weight:700;margin:12px 0 4px}.in{width:100%;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 12px;font:inherit;color:inherit;min-height:46px}
+.in:focus{outline:3px solid #b7370033;border-color:var(--brand)}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:800 .95rem 'Plus Jakarta Sans',system-ui,sans-serif;padding:12px 16px;margin-top:12px;cursor:pointer;min-height:46px}
+.bt.s{padding:8px 12px;font-size:.85rem;margin-top:0;min-height:40px}.bt.g{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+.back,.link{border:0;background:none;color:var(--brand);font-weight:700;font-size:.9rem;font-family:inherit;cursor:pointer;padding:6px 0}.link{padding:0;text-decoration:underline;font-family:'Space Mono',monospace}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left;font:inherit;color:inherit}
+.row small{display:block;color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}.row.tap{cursor:pointer}.acts{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:.75rem;font-weight:800;border-radius:99px;padding:3px 10px;background:#eee}.pill.approved{background:#dcfce7;color:var(--ok)}.pill.rejected{background:#fee2e2;color:var(--bad)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted);font-size:.88rem}
+.note{background:#fff3c4;border:2px solid #f2b94a;border-radius:14px;padding:12px;margin:12px 0}.note.bad{background:#fee2e2;border-color:#fca5a5}
+.demo{margin-top:28px;font-size:.8rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.seg{display:inline-flex;border:2px solid var(--brand);border-radius:99px;overflow:hidden;margin-bottom:6px}.seg button{border:0;background:none;padding:8px 16px;font-weight:800;font-size:.9rem;font-family:inherit;color:var(--brand);cursor:pointer}.seg .on{background:var(--brand);color:#fff}
+.inl{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.inl .in{flex:1;min-width:120px}.inl .w4{flex:0 0 74px;min-width:0}.inl .w3{flex:0 0 60px;min-width:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:2px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 14px;font-weight:800;font-size:.85rem;font-family:inherit;cursor:pointer;min-height:42px;color:inherit}.chip.on{background:var(--ink);color:#fff8e7;border-color:var(--ink)}.chip small{font-family:'Space Mono',monospace;opacity:.75}
+.sw2{flex-wrap:nowrap;overflow-x:auto;padding:4px 0 10px}.sw2 .chip{flex:none}
+.sw{width:42px;height:42px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);display:flex;overflow:hidden;padding:0;cursor:pointer}.sw i{flex:1}.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.ck{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:600}.ck.sub{margin-left:26px;font-weight:500}.ck small{color:var(--muted)}
+.split{display:grid;gap:16px}@media(min-width:760px){.split{grid-template-columns:1fr 1fr}#prev{position:sticky;top:12px;align-self:start}}
+.cardrow{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px}@media(min-width:600px){.cardrow{grid-template-columns:260px 1fr;align-items:center}}
+.cardmeta small{display:block;color:var(--muted);margin-bottom:8px}.cardbox .card-unit{max-width:100%}.custcard{margin:8px 0}
+code{font-family:'Space Mono',monospace;font-size:.85rem;overflow-wrap:anywhere}
+details.demo-box{margin-top:16px;border:1px dashed var(--line);border-radius:14px;padding:10px 12px}details.demo-box summary{cursor:pointer;font-weight:700}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);background:var(--ink);color:#fff8e7;border-radius:99px;padding:10px 18px;font-weight:700;transition:transform .25s ease;z-index:50;max-width:calc(100% - 32px)}#toast.on{transform:translate(-50%,0)}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:24px 16px}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* ---- the card look, copied from the Sarang shop ---- */
+.lyc{--card-bg: #B73700; --card-fg: #FFF8E7; --card-accent: #F7E7CE; --card-accent-fg: #6E1F00; --card-muted: rgba(255, 248, 231, 0.16); --card-border: rgba(255, 248, 231, 0.35); --card-stamp-empty: rgba(255, 248, 231, 0.12); --card-stamp-ink: #FFF8E7; --card-stamp-ink-fg: #B73700; --card-shadow: 0 24px 50px -12px rgba(95, 28, 0, 0.38); --studio-bg: #F6F1E9; --studio-surface: #FFFFFF; --studio-ink: #231815; --studio-muted: #6E615B; --studio-border: #E5DDD2; --font-display: 'Fraunces', Georgia, serif; --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; --font-mono: 'Space Mono', monospace; --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1); --spring-flip: cubic-bezier(0.22, 1.25, 0.36, 1);}
+.lyc *{box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent;}
+.lyc{font-family: var(--font-sans); color: var(--studio-ink);}
+.lyc #confetti-canvas{position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999;}
+.lyc .studio-header{max-width: 1240px; margin: 0 auto; padding: 1.5rem 1.25rem 0.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;}
+.lyc .brand-lockup{display: flex; align-items: center; gap: 0.75rem;}
+.lyc .brand-badge{width: 44px; height: 44px; border-radius: 14px; background: #B73700; color: #FFF8E7; display: grid; place-items: center; box-shadow: 0 6px 16px rgba(183, 55, 0, 0.25); flex-shrink: 0;}
+.lyc .brand-title{font-family: var(--font-display); font-weight: 900; font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.1;}
+.lyc .brand-subtitle{font-size: 0.8rem; color: var(--studio-muted); font-weight: 600;}
+.lyc .view-mode-pills{display: inline-flex; background: #EAE2D6; padding: 4px; border-radius: 999px; gap: 4px;}
+.lyc .view-pill{border: none; background: transparent; padding: 0.45rem 1rem; border-radius: 999px; font-family: var(--font-sans); font-weight: 700; font-size: 0.82rem; color: var(--studio-muted); cursor: pointer; transition: all 0.2s ease;}
+.lyc .view-pill.active{background: var(--studio-surface); color: var(--studio-ink); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);}
+.lyc .control-deck{max-width: 1240px; margin: 0.5rem auto 1.5rem; padding: 0 1.25rem;}
+.lyc .control-panel{background: var(--studio-surface); border: 1px solid var(--studio-border); border-radius: 24px; padding: 1.1rem 1.25rem; box-shadow: 0 10px 30px rgba(35, 24, 21, 0.04); display: grid; grid-template-columns: 1fr; gap: 1rem;}
+@media (min-width: 960px){.lyc .control-panel{grid-template-columns: 1.35fr 1fr 1.15fr; align-items: center;}}
+.lyc .control-group{display: flex; flex-direction: column; gap: 0.45rem;}
+.lyc .control-label{font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; color: var(--studio-muted); display: flex; align-items: center; justify-content: space-between;}
+.lyc .style-selector{display: flex; flex-wrap: wrap; gap: 0.4rem;}
+.lyc .style-btn{border: 1.5px solid var(--studio-border); background: #FAF7F2; color: var(--studio-ink); border-radius: 12px; padding: 0.42rem 0.72rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.2s var(--spring-bounce); display: inline-flex; align-items: center; gap: 0.35rem;}
+.lyc .style-btn:hover{transform: translateY(-1px); border-color: #B73700;}
+.lyc .style-btn.active{background: #231815; color: #FFF8E7; border-color: #231815; box-shadow: 0 4px 12px rgba(35, 24, 21, 0.2);}
+.lyc .palette-selector{display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;}
+.lyc .swatch-btn{width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid #FFFFFF; box-shadow: 0 0 0 1.5px var(--studio-border); cursor: pointer; position: relative; overflow: hidden; transition: transform 0.25s var(--spring-bounce), box-shadow 0.2s ease; display: flex;}
+.lyc .swatch-btn:hover{transform: scale(1.12);}
+.lyc .swatch-btn.active{transform: scale(1.15); box-shadow: 0 0 0 2.5px #231815;}
+.lyc .swatch-half{width: 50%; height: 100%;}
+.lyc .palette-name-badge{font-size: 0.75rem; font-weight: 700; color: var(--studio-ink); background: #F4EFE6; padding: 0.25rem 0.65rem; border-radius: 999px;}
+.lyc .sim-actions{display: flex; flex-wrap: wrap; gap: 0.45rem;}
+.lyc .action-btn{border: none; border-radius: 12px; padding: 0.55rem 0.85rem; font-family: var(--font-sans); font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; transition: transform 0.2s var(--spring-bounce), filter 0.2s ease, box-shadow 0.2s ease;}
+.lyc .action-btn:active{transform: scale(0.94);}
+.lyc .btn-half{background: #FFF3D6; color: #8A4B00; border: 1.5px solid #F3D18C;}
+.lyc .btn-full{background: #B73700; color: #FFF8E7; box-shadow: 0 4px 14px rgba(183, 55, 0, 0.28);}
+.lyc .btn-scan{background: #231815; color: #FFF8E7;}
+.lyc .btn-reset{background: #EFEAE1; color: #5C504A; padding: 0.55rem 0.7rem;}
+.lyc .stage-container{max-width: 1240px; margin: 0 auto; padding: 0 1.25rem;}
+.lyc .focus-stage{display: flex; flex-direction: column; align-items: center; gap: 1.25rem;}
+.lyc .gallery-stage{display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)); gap: 2rem 1.5rem; align-items: start;}
+.lyc .card-unit{width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.65rem;}
+.lyc .card-unit-meta{display: flex; align-items: center; justify-content: space-between; padding: 0 0.25rem;}
+.lyc .card-unit-title{font-size: 0.85rem; font-weight: 800; color: var(--studio-ink); display: flex; align-items: center; gap: 0.45rem;}
+.lyc .card-unit-controls{display: flex; align-items: center; gap: 0.4rem;}
+.lyc .mini-flip-btn{background: var(--studio-surface); border: 1.5px solid var(--studio-border); color: var(--studio-ink); border-radius: 999px; padding: 0.3rem 0.75rem; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.2s var(--spring-bounce);}
+.lyc .mini-flip-btn:hover{background: #231815; color: #FFF8E7; border-color: #231815; transform: translateY(-1px);}
+.lyc .flip-scene{width: 100%; perspective: 1400px;}
+.lyc .flip-card-inner{position: relative; width: 100%; transition: transform 0.75s var(--spring-flip); transform-style: preserve-3d;}
+.lyc .flip-card-inner.is-flipped{transform: rotateY(180deg);}
+.lyc .card-face{width: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; background-color: var(--card-bg); color: var(--card-fg); box-shadow: var(--card-shadow); position: relative; overflow: hidden; transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;}
+.lyc .card-face-back{position: absolute; inset: 0; transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: space-between; padding: 1.35rem;}
+.lyc .theme-retro .card-face{border-radius: 16px; border: 3px solid var(--card-fg); padding: 1.25rem; background-image: radial-gradient(circle at 0 50%, var(--studio-bg) 10px, transparent 11px), radial-gradient(circle at 100% 50%, var(--studio-bg) 10px, transparent 11px);}
+.lyc .theme-retro .card-inner-frame{border: 1.5px dashed var(--card-border); border-radius: 10px; padding: 1rem; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 0.9rem;}
+.lyc .theme-retro .card-brand{font-family: var(--font-display); font-weight: 900; font-size: 1.45rem; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1;}
+.lyc .theme-retro .stamp-slot{border-radius: 10px; border: 2px dashed var(--card-border);}
+.lyc .theme-riso .card-face{border-radius: 22px; padding: 1.35rem; border: 3px solid var(--card-fg); box-shadow: 7px 7px 0px var(--card-fg), var(--card-shadow); background-image: radial-gradient(var(--card-border) 1.2px, transparent 1.2px); background-size: 12px 12px;}
+.lyc .theme-riso .card-inner-frame{background: var(--card-bg); border: 2px solid var(--card-fg); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.9rem;}
+.lyc .theme-riso .card-brand{font-family: var(--font-display); font-weight: 900; font-style: italic; font-size: 1.55rem; letter-spacing: -0.02em;}
+.lyc .theme-riso .stamp-slot{border-radius: 50%; border: 2px solid var(--card-fg); transform: rotate(-3deg);}
+.lyc .theme-riso .stamp-slot:nth-child(even){transform: rotate(3deg);}
+.lyc .theme-cloud .card-face{border-radius: 34px; padding: 1.4rem; border: 3px solid var(--card-accent);}
+.lyc .theme-cloud .card-face::before{content: ""; position: absolute; top: -28px; right: -24px; width: 120px; height: 120px; border-radius: 50%; background: var(--card-muted); pointer-events: none;}
+.lyc .theme-cloud .card-inner-frame{display: flex; flex-direction: column; gap: 0.95rem; position: relative; z-index: 1;}
+.lyc .theme-cloud .card-brand{font-family: var(--font-sans); font-weight: 800; font-size: 1.4rem; letter-spacing: -0.03em;}
+.lyc .theme-cloud .stamp-slot{border-radius: 20px; border: 2px solid var(--card-border); background: var(--card-stamp-empty);}
+.lyc .theme-swiss .card-face{border-radius: 12px; padding: 1.35rem; border: 2px solid var(--card-fg);}
+.lyc .theme-swiss .card-inner-frame{display: flex; flex-direction: column; gap: 0.9rem;}
+.lyc .theme-swiss .card-header{border-bottom: 2px solid var(--card-fg); padding-bottom: 0.7rem;}
+.lyc .theme-swiss .card-brand{font-family: var(--font-mono); font-weight: 700; font-size: 1.25rem; letter-spacing: 0.04em;}
+.lyc .theme-swiss .stamp-grid{gap: 0; border-top: 1.5px solid var(--card-border); border-left: 1.5px solid var(--card-border);}
+.lyc .theme-swiss .stamp-slot{border-radius: 0; border: none; border-right: 1.5px solid var(--card-border); border-bottom: 1.5px solid var(--card-border);}
+.lyc .theme-botanical .card-face{border-radius: 28px; padding: 1.35rem; border: 2px solid var(--card-border);}
+.lyc .theme-botanical .card-inner-frame{border: 1.5px solid var(--card-border); border-radius: 24px 24px 16px 16px; padding: 1rem; display: flex; flex-direction: column; gap: 0.9rem;}
+.lyc .theme-botanical .card-brand{font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; letter-spacing: -0.01em;}
+.lyc .theme-botanical .stamp-slot{border-radius: 999px; border: 1.5px solid var(--card-border);}
+.lyc .theme-wax .card-face{border-radius: 20px; padding: 1.35rem; border: 2px solid var(--card-accent); background-image: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 45%, rgba(255,255,255,0.08) 100%);}
+.lyc .theme-wax .card-inner-frame{border: 1px solid var(--card-accent); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.9rem; position: relative;}
+.lyc .theme-wax .card-brand{font-family: var(--font-display); font-weight: 800; font-size: 1.42rem; letter-spacing: 0.05em; text-transform: uppercase;}
+.lyc .theme-wax .stamp-slot{border-radius: 50%; border: 2px double var(--card-accent);}
+.lyc .card-header{display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem;}
+.lyc .card-eyebrow{font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.85; margin-bottom: 0.15rem; display: flex; align-items: center; gap: 0.35rem;}
+.lyc .card-header-right{display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem;}
+.lyc .flip-trigger-badge{background: var(--card-accent); color: var(--card-accent-fg); border: none; border-radius: 999px; padding: 0.28rem 0.62rem; font-family: var(--font-sans); font-size: 0.68rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem; transition: transform 0.2s var(--spring-bounce); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);}
+.lyc .flip-trigger-badge:hover{transform: scale(1.07);}
+.lyc .stamp-count-pill{font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; background: var(--card-muted); padding: 0.2rem 0.55rem; border-radius: 999px;}
+.lyc .stamp-grid{display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.55rem; padding: 0.25rem 0;}
+.lyc .stamp-slot{aspect-ratio: 1 / 1; background: var(--card-stamp-empty); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; user-select: none; transition: transform 0.28s var(--spring-bounce), background-color 0.25s ease, box-shadow 0.25s ease; overflow: hidden;}
+.lyc .stamp-slot:hover{transform: scale(1.06);}
+.lyc .stamp-slot.tap-pop{animation: ly-stampTapWiggle 0.55s var(--spring-bounce);}
+.lyc .stamp-slot.just-stamped{animation: ly-stampThump 0.6s var(--spring-bounce);}
+@keyframes ly-stampTapWiggle{0% { transform: scale(1) rotate(0deg); } 25% { transform: scale(1.22) rotate(-9deg); } 55% { transform: scale(0.94) rotate(7deg); } 80% { transform: scale(1.08) rotate(-3deg); } 100% { transform: scale(1) rotate(0deg); }}
+@keyframes ly-stampThump{0% { transform: scale(1.55) rotate(-14deg); opacity: 0.5; } 55% { transform: scale(0.9) rotate(4deg); opacity: 1; } 80% { transform: scale(1.08) rotate(-2deg); } 100% { transform: scale(1) rotate(0deg); }}
+.lyc .stamp-number{font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; opacity: 0.55; z-index: 1;}
+.lyc .stamp-slot.is-full{background: var(--card-stamp-ink); color: var(--card-stamp-ink-fg); border-style: solid; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);}
+.lyc .stamp-slot.is-half{background: linear-gradient( 135deg, var(--card-stamp-ink) 0%, var(--card-stamp-ink) 50%, var(--card-stamp-empty) 50.5%, var(--card-stamp-empty) 100% ); color: var(--card-stamp-ink-fg);}
+.lyc .stamp-half-badge{position: absolute; bottom: 3px; right: 4px; font-family: var(--font-mono); font-size: 0.56rem; font-weight: 700; color: var(--card-fg); background: var(--card-bg); padding: 0 3px; border-radius: 4px; line-height: 1.2;}
+.lyc .stamp-icon-wrap{width: 62%; height: 62%; display: grid; place-items: center; z-index: 2;}
+.lyc .stamp-slot.is-half .stamp-icon-wrap{transform: translate(-14%, -14%) scale(0.78);}
+.lyc .milestone-pin{position: absolute; top: 3px; right: 3px; width: 15px; height: 15px; border-radius: 50%; background: var(--card-accent); color: var(--card-accent-fg); font-size: 0.55rem; font-weight: 900; display: grid; place-items: center; z-index: 3; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);}
+.lyc .stamp-slot.milestone-unlocked{box-shadow: 0 0 0 2.5px var(--card-accent), 0 6px 16px rgba(0, 0, 0, 0.22);}
+.lyc .progress-section{display: flex; flex-direction: column; gap: 0.45rem;}
+.lyc .progress-track{height: 8px; width: 100%; background: var(--card-muted); border-radius: 999px; overflow: hidden; position: relative;}
+.lyc .progress-fill{height: 100%; background: var(--card-accent); border-radius: 999px; transition: width 0.5s var(--spring-bounce);}
+.lyc .milestone-pills-row{display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem;}
+.lyc .ms-pill{background: var(--card-muted); border: 1px solid var(--card-border); border-radius: 10px; padding: 0.35rem 0.45rem; font-size: 0.66rem; display: flex; flex-direction: column; gap: 0.1rem; cursor: pointer; text-align: left; color: var(--card-fg); transition: all 0.25s var(--spring-bounce);}
+.lyc .ms-pill.unlocked{background: var(--card-accent); color: var(--card-accent-fg); border-color: var(--card-accent); font-weight: 700; animation: ly-milestoneGlow 2s infinite ease-in-out;}
+.lyc .ms-pill.claimed{opacity: 0.78; animation: none;}
+@keyframes ly-milestoneGlow{0%, 100% { transform: translateY(0); box-shadow: 0 2px 8px rgba(0,0,0,0.12); } 50% { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.22); }}
+.lyc .ms-pill-top{display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 0.6rem; font-weight: 700;}
+.lyc .ms-pill-name{white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700;}
+.lyc .card-footer{display: flex; align-items: center; justify-content: space-between; font-size: 0.68rem; opacity: 0.85; padding-top: 0.2rem; border-top: 1px dashed var(--card-border);}
+.lyc .back-header{display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed var(--card-border); padding-bottom: 0.6rem;}
+.lyc .back-body{display: grid; grid-template-columns: 104px 1fr; gap: 0.85rem; align-items: center; margin: 0.5rem 0;}
+.lyc .qr-box{background: #FFFFFF; color: #231815; padding: 0.5rem; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);}
+.lyc .qr-code-id{font-family: var(--font-mono); font-size: 0.56rem; font-weight: 700; color: #231815;}
+.lyc .reward-wallet-list{display: flex; flex-direction: column; gap: 0.4rem;}
+.lyc .wallet-item{background: var(--card-muted); border: 1px solid var(--card-border); border-radius: 10px; padding: 0.42rem 0.6rem; display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; font-size: 0.7rem;}
+.lyc .wallet-item.unlocked{background: var(--card-accent); color: var(--card-accent-fg); border-color: var(--card-accent);}
+.lyc .claim-mini-btn{border: none; border-radius: 999px; padding: 0.2rem 0.55rem; font-size: 0.62rem; font-weight: 800; cursor: pointer; background: var(--card-bg); color: var(--card-fg);}
+.lyc .back-footer{display: flex; align-items: center; justify-content: space-between; font-size: 0.65rem; opacity: 0.85; border-top: 1px dashed var(--card-border); padding-top: 0.55rem;}
+.lyc .celebration-toast{position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(140%); background: #231815; color: #FFF8E7; padding: 0.85rem 1.25rem; border-radius: 999px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); display: flex; align-items: center; gap: 0.65rem; font-size: 0.85rem; font-weight: 700; z-index: 9000; transition: transform 0.45s var(--spring-bounce); max-width: 92vw;}
+.lyc .celebration-toast.show{transform: translateX(-50%) translateY(0);}
+.lyc .toast-badge{background: #F4A261; color: #231815; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 900; text-transform: uppercase;}
+.lyc .modal-backdrop{position: fixed; inset: 0; background: rgba(35, 24, 21, 0.6); backdrop-filter: blur(4px); display: none; place-items: center; padding: 1.25rem; z-index: 8000;}
+.lyc .modal-backdrop.open{display: grid; animation: ly-fadeIn 0.2s ease;}
+@keyframes ly-fadeIn{from { opacity: 0; } to { opacity: 1; }}
+.lyc .modal-card{background: #FFFFFF; color: #231815; width: 100%; max-width: 410px; border-radius: 26px; padding: 1.5rem; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.28); display: flex; flex-direction: column; gap: 1.1rem; animation: ly-modalPop 0.35s var(--spring-bounce);}
+@keyframes ly-modalPop{from { transform: scale(0.9) translateY(14px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; }}
+.lyc .scanner-viewport{background: #1A1311; border-radius: 18px; height: 170px; position: relative; display: grid; place-items: center; overflow: hidden; color: #FFF8E7;}
+.lyc .scanner-reticle{width: 112px; height: 112px; border: 2.5px solid #F4A261; border-radius: 16px; position: relative; display: grid; place-items: center;}
+.lyc .scanner-laser{position: absolute; left: 6px; right: 6px; height: 3px; background: #FF6B35; box-shadow: 0 0 12px #FF6B35; border-radius: 999px; animation: ly-laserSweep 1.8s infinite ease-in-out;}
+@keyframes ly-laserSweep{0%, 100% { top: 12px; } 50% { top: 96px; }}
+.lyc .code-input-row{display: flex; gap: 0.5rem;}
+.lyc .code-input{flex: 1; border: 2px solid #E5DDD2; border-radius: 12px; padding: 0.65rem 0.85rem; font-family: var(--font-mono); font-size: 0.9rem; font-weight: 700; text-transform: uppercase; outline: none;}
+.lyc .code-input:focus{border-color: #B73700;}
+.lyc .promo-chips{display: flex; flex-wrap: wrap; gap: 0.4rem;}
+.lyc .promo-chip{background: #F6F1E9; border: 1px solid #DFD5C7; border-radius: 999px; padding: 0.28rem 0.65rem; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: background 0.15s ease;}
+.lyc .promo-chip:hover{background: #EADFCB;}
+.lyc .tap-sparkle{position: fixed; pointer-events: none; font-size: 1.15rem; z-index: 9500; animation: ly-floatSparkle 0.85s ease-out forwards;}
+@keyframes ly-floatSparkle{0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(-50%, -140%) scale(1.35); opacity: 0; }}
+.lyv{position:fixed;inset:0;z-index:82;background:#F6F1E9;background-image:radial-gradient(circle at 12% 15%,rgba(183,55,0,.06) 0,transparent 45%),radial-gradient(circle at 88% 85%,rgba(142,202,230,.12) 0,transparent 45%);overflow:auto;-webkit-overflow-scrolling:touch}html.lyon body{overflow:hidden}
+.lyc{min-height:100%;color:#231815}.lyc .ly-top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 8px;max-width:520px;margin:0 auto;position:relative}.lyc .ly-top img{width:34px;height:34px;border-radius:9px}.lyc .ly-top b{font:900 18px var(--font-display);color:#b73700}.lyc .ly-top span{margin-left:auto;margin-right:44px;font-size:12px;font-weight:700;opacity:.7}
+.lyc .ly-x{position:absolute;right:16px;top:calc(12px + env(safe-area-inset-top,0px));width:38px;height:38px;border-radius:50%;border:0;background:#2318150f;color:#231815;font-size:17px;cursor:pointer}.lyc .ly-xc{top:calc(14px + env(safe-area-inset-top,0px));background:#fff3;color:#fff}
+.lyc.ly-me .ly-body{max-width:520px;padding:0 16px calc(96px + env(safe-area-inset-bottom,0px))}.lyc .ly-xc2{position:fixed;z-index:6;background:#0000003d;color:#fff}.lyc .ly-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 8px;font:700 12.5px var(--font-sans);color:var(--studio-muted)}.lyc .ly-fs{border:1.5px solid #b73700;background:transparent;color:#b73700;border-radius:99px;padding:6px 12px;font:800 12px var(--font-sans);cursor:pointer}
+.lyc .ly-cardw.full{margin:0 -16px 6px;perspective:1200px}.lyc .ly-full .ly-cardw .card-unit{max-width:none}.lyc .ly-full .ly-cardw .card-unit-meta{display:none}.lyc .ly-full .ly-cardw .card-face{border-radius:0 0 28px 28px;border-left:0;border-right:0;border-top:0;padding-top:calc(2.6rem + env(safe-area-inset-top,0px));box-shadow:0 18px 40px -14px #5f1c00a0}
+.ly-ring{animation:lyring 1.6s ease-in-out infinite;transform-origin:50% 20%}@keyframes lyring{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(14deg)}80%{transform:rotate(-12deg)}90%{transform:rotate(8deg)}}@media (prefers-reduced-motion:reduce){.ly-ring{animation:none}}.lyc.ly-me .ly-body{padding-top:calc(54px + env(safe-area-inset-top,0px))}.lyc.ly-me.ly-full .ly-body{padding-top:0}.lyc.ly-me:not(.ly-full) .ly-xc2{background:#2318150f;color:#231815}
+.lyc .ly-full .ly-cardw .card-face,.lyc.ly-full .ly-cardw .card-face{background-image:none}.lyc.ly-full .flip-card-inner.ly-peek{animation:none}.lyc.ly-full .card-brand{font-size:1.85rem;line-height:1}.lyc.ly-full .ly-cardw .card-face .card-inner-frame{padding:1.1rem 1rem}
+.lyc .ly-mcode{border:0;background:var(--card-muted);color:inherit;border-radius:14px;padding:9px 14px;min-height:46px;font:800 17px var(--font-mono);cursor:pointer;display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;letter-spacing:.02em}.lyc .ly-mcode small{font:700 9.5px var(--font-sans);opacity:.8;letter-spacing:.05em;text-transform:uppercase;margin-top:2px}.lyc .ly-mcode:active{transform:scale(.95)}
+.lyc .ly-row.tap{cursor:pointer}.lyc .ly-row.tap:active{transform:scale(.985)}.lyc .ly-rt small .ly-cc{display:inline}.lyc .ly-cc{font:800 13.5px 'Space Mono',monospace;background:#2318150f;border-radius:7px;padding:1px 6px;color:#231815}
+.lyc .ly-b img{width:26px;height:26px;border-radius:7px;display:block;margin:0 auto}.lyc .ly-b.on img{outline:2.5px solid #fde9dc;outline-offset:2px}
+.lyc.ly-me .celebration-toast{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;left:12px;right:64px;max-width:none;transform:translateY(-170%);padding:.5rem .9rem;pointer-events:auto;cursor:pointer;z-index:12}.lyc.ly-me .celebration-toast.show{transform:none}
+.lyc .stamp-slot.just-stamped{position:relative;z-index:2}.lyc .stamp-slot.just-stamped::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid var(--card-accent);pointer-events:none;animation:lyrip .85s ease-out forwards}@keyframes lyrip{from{transform:scale(.85);opacity:.95}to{transform:scale(1.75);opacity:0}}
+.lyc .ly-sp{position:absolute;z-index:10;pointer-events:none;font-size:15px;transform:translate(-50%,-50%);animation:lysp .85s ease-out forwards}@keyframes lysp{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4) rotate(120deg);opacity:0}}
+.lyc .stamp-count-pill.ly-tick{animation:lytk .5s ease}@keyframes lytk{40%{transform:scale(1.35)}}.lyc .ly-pri.ly-unl{animation:lyunl .9s ease}@keyframes lyunl{30%{transform:translateX(var(--tx,-50%)) scale(1.55) rotate(-12deg);filter:drop-shadow(0 0 8px #fff)}60%{transform:translateX(var(--tx,-50%)) scale(.92)}}
+@media (prefers-reduced-motion:reduce){.lyc .stamp-slot.just-stamped::after,.lyc .ly-sp,.lyc .ly-pri.ly-unl,.lyc .stamp-count-pill.ly-tick{animation:none}}
+.lyc .ly-nm{margin-bottom:8px}.lyc .ly-nr{display:flex;gap:8px;align-items:center}.lyc .ly-nr .ly-btn{width:auto;margin:0;padding:12px 16px}.lyc .ly-main{min-height:calc(100svh - 70px)}.lyc .ly-foot{display:flex;justify-content:space-between;align-items:center;padding:18px 4px 6px}.lyc .ly-door,.lyc .ly-gear{border:2px solid var(--studio-border);background:#fff;border-radius:99px;min-width:48px;height:48px;font-size:21px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}.lyc .ly-door.arm{background:#b91c1c;border-color:#b91c1c;color:#fff;font:800 13px var(--font-sans)}.lyc .ly-chev{font-size:26px;font-weight:800;color:#b73700;padding:0 6px}
+.lyc .ly-warnb{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:64px;z-index:12;display:flex;align-items:center;gap:10px;background:#fee2e2;border:2px solid #dc2626;color:#7f1d1d;border-radius:16px;padding:10px 12px;cursor:pointer;animation:lywin .45s cubic-bezier(.2,1.4,.4,1),lyshk .5s .45s,lywpl 1.6s .95s 3}.lyc .ly-warnb i{font-style:normal;font-size:24px}.lyc .ly-warnb b{font-size:13px}.lyc .ly-warnb button{margin-left:auto;border:0;background:#0000000d;border-radius:50%;width:28px;height:28px}
+@keyframes lywin{from{transform:translateY(-130%);opacity:0}}@keyframes lyshk{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}@keyframes lywpl{50%{box-shadow:0 0 0 6px #dc262633}}
+.lyc .stamp-slot,.lyc .ly-pri{cursor:pointer}.lyc .ly-t-bounce{animation:lytb .6s}.lyc .ly-t-thump{animation:ly-stampThump .6s var(--spring-bounce)}.lyc .ly-t-spin{animation:lyts .7s}.lyc .ly-t-sparkle{animation:lytb .5s}@keyframes lytb{30%{transform:translateY(-14px) scale(1.15)}60%{transform:translateY(0) scale(.92)}}@keyframes lyts{50%{transform:rotate(180deg) scale(1.2)}to{transform:rotate(360deg)}}
+.lyc .ly-c-tilt{animation:lyct .75s}.lyc .ly-c-wiggle{animation:lycw .6s}.lyc .ly-c-glow{animation:lycg .85s}@keyframes lyct{30%{transform:perspective(900px) rotateX(3deg) rotateY(-4deg)}65%{transform:perspective(900px) rotateX(-2deg) rotateY(3deg)}}@keyframes lycw{25%{transform:rotate(-1.4deg)}75%{transform:rotate(1.4deg)}}@keyframes lycg{40%{filter:drop-shadow(0 0 20px var(--card-accent)) brightness(1.1)}}
+@media (prefers-reduced-motion:reduce){.lyc .ly-warnb,.lyscan .ly-i.ly-shake,.lyscan .ly-wn.on,.lyc .ly-t-bounce,.lyc .ly-t-thump,.lyc .ly-t-spin,.lyc .ly-t-sparkle,.lyc .ly-c-tilt,.lyc .ly-c-wiggle,.lyc .ly-c-glow{animation:none}}
+.lysc{position:fixed;inset:0;z-index:200;background:rgba(35,24,21,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;padding:1.25rem;font-family:'Plus Jakarta Sans',system-ui,sans-serif;animation:lyfade .2s ease}@keyframes lyfade{from{opacity:0}}
+.lysc-card{background:var(--sc-bg,#fff);color:#231815;width:100%;max-width:410px;border-radius:26px;padding:1.5rem;box-shadow:0 25px 60px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:1.1rem;animation:lypop .35s cubic-bezier(.34,1.56,.64,1)}@keyframes lypop{from{transform:scale(.9) translateY(14px);opacity:0}}
+.lysc-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.lysc-h h2{font:900 1.25rem 'Fraunces',serif;margin:0}.lysc-x{border:0;background:#F3EDE4;color:#231815;width:36px;height:36px;border-radius:50%;font-weight:800;cursor:pointer;flex:none}
+.lysc-vp{background:var(--sc-vp,#1A1311);border-radius:18px;height:170px;position:relative;display:grid;place-items:center;overflow:hidden;color:#FFF8E7}.lysc-vp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}.lysc-vp.cam video{display:block}.lysc-vp.cam .lysc-qr{display:none}
+.lysc-ret{width:112px;height:112px;border:2.5px solid var(--sc-ret,#F4A261);border-radius:16px;position:relative;display:grid;place-items:center;z-index:1}.lysc-laser{position:absolute;left:6px;right:6px;height:3px;background:var(--sc-laser,#FF6B35);box-shadow:0 0 12px var(--sc-laser,#FF6B35);border-radius:999px;animation:lylaser 1.8s infinite ease-in-out}@keyframes lylaser{0%,100%{top:12px}50%{top:96px}}
+.lysc-al{position:absolute;bottom:10px;font:700 .72rem 'Space Mono',ui-monospace,monospace;opacity:.85;z-index:1;text-shadow:0 1px 3px #000a}.lysc-lb{font-size:.74rem;font-weight:800;color:#6E615B}.lysc-row{display:flex;gap:.5rem}
+.lysc-in{flex:1;min-width:0;border:2px solid #E5DDD2;border-radius:12px;padding:.65rem .85rem;font:700 .95rem 'Space Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;outline:none;background:#fff;color:#231815}.lysc-in:focus{border-color:var(--sc-focus,#B73700)}.lysc-in.ly-shake{animation:lyshk .5s;border-color:#dc2626;background:#fee2e2}
+.lysc-btn{border:0;border-radius:12px;padding:.55rem 1rem;background:var(--sc-btn,#231815);color:var(--sc-btnfg,#FFF8E7);font:800 .85rem 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer}.lysc-btn:disabled{opacity:.45;cursor:default}.lysc .ly-wn{min-height:20px;color:#b91c1c;font-weight:800;font-size:13px;margin:0}.lysc .ly-wn.on{animation:lywin .4s cubic-bezier(.2,1.4,.4,1)}
+.ly-fly{position:fixed;left:50%;top:44%;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:26px;background:#FFF8E7;color:#B73700;display:grid;place-items:center;padding:20px;z-index:99;pointer-events:none;box-shadow:0 18px 40px #0005;animation:lyfin .55s cubic-bezier(.34,1.56,.64,1)}@keyframes lyfin{from{transform:scale(.2) rotate(-25deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lysc,.lysc-card,.lysc-laser,.ly-fly{animation:none}}
+.lyc .ly-sw{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.lyc .ly-sw::-webkit-scrollbar{display:none}.lyc .ly-swb{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;border:2px solid var(--studio-border);background:#fff;color:#231815;border-radius:99px;padding:8px 14px;font:800 13px var(--font-sans);cursor:pointer}.lyc .ly-swb small{font:700 11px 'Space Mono',ui-monospace,monospace;color:#6e615b}.lyc .ly-swb.on{background:#231815;color:#fff8e7;border-color:#231815}.lyc .ly-swb.on small{color:#f7e7ce}.lyc .ly-swb:focus-visible{outline:3px solid #b7370066;outline-offset:2px}
+.lyc .ly-list{margin-top:8px}.lyc .ly-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--studio-border);border-radius:16px;padding:11px 12px;margin-bottom:8px}.lyc .ly-ric{width:42px;height:42px;border-radius:13px;background:#f6ece0;display:grid;place-items:center;font-size:21px;flex:none}.lyc .ly-rt{flex:1;min-width:0}.lyc .ly-rt b{display:block;font-size:13.5px}.lyc .ly-rt small{display:block;color:var(--studio-muted);font-size:11.5px;overflow-wrap:anywhere}
+.lyc .ly-row.warn{background:#fff3c4;border:2px solid #f2b94a}.lyc .ly-row.warn .ly-ric{background:#fff}.lyc .ly-row.info{background:transparent;border-style:dashed}.lyc .ly-rowb{width:auto;margin:0;padding:9px 13px;font-size:12.5px;flex:none}.lyc .ly-cd{font-family:'Space Mono',monospace;font-variant-numeric:tabular-nums;animation:lycd 1s steps(2) infinite}@keyframes lycd{50%{opacity:.72}}@media (prefers-reduced-motion:reduce){.lyc .ly-cd{animation:none}}
+.lyc .ly-bar{position:fixed;left:0;right:0;bottom:0;z-index:7;background:#fff;border-top:1px solid var(--studio-border);display:flex;align-items:stretch;padding:6px 6px calc(10px + env(safe-area-inset-bottom,0px))}.lyc .ly-b{flex:1;position:relative;border:0;background:transparent;font:800 10.5px var(--font-sans);color:#6e615b;padding:4px 0;cursor:pointer;min-height:48px}.lyc .ly-b span{display:block;font-size:20px;line-height:1.25}.lyc .ly-b.on{color:#b73700}.lyc .ly-b.on span{background:#fde9dc;border-radius:99px;width:46px;margin:0 auto}.lyc .ly-b.up:after{content:"▴";position:absolute;top:2px;right:14%;font-size:9px;color:#b73700}.lyc .ly-bd{position:absolute;top:0;right:22%;background:#d2262b;color:#fff;border-radius:99px;font-size:9px;font-style:normal;padding:1px 5px}
+.lyc .ly-lg{flex:0 0 46px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer}.lyc .ly-lg i{width:34px;height:34px;border-radius:50%;border:2px solid var(--studio-border);display:grid;place-items:center;font:800 10px var(--font-sans);font-style:normal;color:#6e615b}
+.lyc .ly-scrim{position:fixed;inset:0;background:#0007;z-index:8}.lyc .ly-sheet{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-height:62vh;overflow:auto;background:#fff;border-radius:22px;padding:14px;z-index:9;box-shadow:0 -10px 30px #0004;animation:lysh .22s ease-out}@keyframes lysh{from{transform:translateY(24px);opacity:0}}@media (prefers-reduced-motion:reduce){.lyc .ly-sheet{animation:none}}
+.lyc .ly-sheet h4{font:900 17px var(--font-display);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}.lyc .ly-sheet h4 button{border:0;background:#2318150f;border-radius:50%;width:32px;height:32px;cursor:pointer}.lyc .ly-pf{font:800 11px var(--font-sans);letter-spacing:.07em;text-transform:uppercase;margin:10px 0 4px}.lyc .ly-st{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--studio-border);border-radius:14px;margin-bottom:6px;font-weight:700;color:inherit;text-decoration:none}.lyc .ly-st em{font-style:normal;color:#b73700;font-weight:800}
+.lyc .ly-msg{display:flex;gap:10px;padding:10px;border-radius:14px;margin-bottom:6px;background:#f6f1e9;align-items:center}.lyc .ly-msg.n{background:#fff3c4;border:1.5px solid #f2b94a}.lyc .ly-msg i{width:34px;height:34px;border-radius:11px;background:#fff;display:grid;place-items:center;font-style:normal;font-size:17px;flex:none}.lyc .ly-msg div:nth-child(2){flex:1;min-width:0}.lyc .ly-msg b{display:block;font-size:13px}.lyc .ly-msg small{color:var(--studio-muted);font-size:11px;overflow-wrap:anywhere}
+.lyc .ly-body{max-width:520px;margin:0 auto;padding:4px 16px calc(40px + env(safe-area-inset-bottom,0px))}.lyc .ly-load{padding:40px 0;text-align:center;opacity:.7}
+.lyc .ly-h{font:900 24px/1.15 var(--font-display);margin:8px 0 4px}.lyc .ly-p{font-size:13.5px;color:var(--studio-muted);margin:0 0 12px}.lyc .ly-l{display:block;font-size:12px;font-weight:800;margin:10px 0 4px;color:var(--studio-muted)}
+.lyc .ly-i{width:100%;border:2px solid var(--studio-border);background:#fff;border-radius:14px;padding:13px 14px;font:600 16px var(--font-sans);color:#231815;margin:0 0 4px}.lyc .ly-i:focus{outline:3px solid #b7370044;border-color:#b73700}
+.lyc .ly-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;border-radius:14px;background:#b73700;color:#fff;font:800 14.5px var(--font-sans);padding:14px 16px;margin-top:10px;cursor:pointer;text-decoration:none;min-height:46px}.lyc .ly-btn:disabled{opacity:.55}.lyc .ly-g{background:transparent;color:#b73700;border:2px solid #b73700}.lyc .ly-s{width:auto;padding:9px 14px;margin:0;min-height:38px;font-size:13px}
+.lyc .ly-err{color:#b91c1c;font-weight:700;font-size:13px;margin:10px 0}.lyc .ly-otp{font:800 30px var(--font-mono);letter-spacing:.5em;text-align:center;padding:14px 8px}.lyc .ly-code{font:800 30px var(--font-mono);letter-spacing:.12em;text-align:center;background:#fff;border:2px dashed #b73700;color:#b73700;border-radius:18px;padding:16px;margin:10px 0}.lyc .ly-wait{text-align:center}
+.lyc .ly-cardw{margin:6px 0 10px;perspective:1200px}.lyc .ly-acts{display:flex;gap:8px;margin:6px 0}.lyc .ly-acts .ly-btn{margin-top:4px}.lyc .ly-n{font-style:normal;background:#b73700;color:#fff;border-radius:99px;padding:1px 8px;font-size:11px;margin-left:4px}
+.lyc .ly-claim{margin:12px 0;border-radius:20px;background:linear-gradient(90deg,#fff3c4,#ffe4a8);border:2px solid #f2b94a;padding:12px;color:#5a2a00;position:relative;overflow:hidden}.lyc .ly-claim:before{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,#fff9,transparent);animation:ly-sh 3s infinite}.lyc .ly-r{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative}.lyc .ly-r small{opacity:.85}.lyc .ly-t{font:800 24px var(--font-mono);letter-spacing:.04em;color:#b73700;margin:4px 0;position:relative}
+.lyc .ly-code2{margin:8px 0;display:flex;align-items:center;gap:8px;background:#fff;border:2px dashed #b73700;border-radius:16px;padding:10px 12px}.lyc .ly-code2 small{display:block;color:var(--studio-muted);font-size:11px}.lyc .ly-code2 b{font:800 18px var(--font-mono);letter-spacing:.08em;color:#b73700}.lyc .ly-code2 .ly-btn{margin-left:auto}
+.lyc .ly-sec{margin:16px 0 6px;font:800 12px var(--font-sans);letter-spacing:.07em;text-transform:uppercase;color:var(--studio-muted)}.lyc .ly-li{background:#fff;border:1px solid var(--studio-border);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;margin-bottom:8px}.lyc .ly-li small{display:block;color:var(--studio-muted);font-size:11.5px}.lyc .ly-ic{width:38px;height:38px;border-radius:12px;background:#f6ece0;display:grid;place-items:center;font-size:19px;flex:none}.lyc .ly-pl{margin-left:auto;font-weight:800;color:#15803d}
+.lyc .ly-tg{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid var(--studio-border);border-radius:14px;padding:11px 12px;margin-bottom:6px;font-size:13px}.lyc .ly-tg input{width:22px;height:22px;accent-color:#b73700;flex:none}
+.lyc .ly-rw{background:#fff;border:2px solid #b73700;border-radius:20px;padding:12px;margin:10px 0}.lyc .ly-rw.old{opacity:.55;border-color:var(--studio-border)}.lyc .ly-rw h3{font:900 19px var(--font-display);color:#b73700;margin:6px 0 2px}.lyc .ly-rw small{color:var(--studio-muted)}.lyc .ly-tags span{display:inline-block;font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 9px;background:#f6ece0;color:#b73700;margin:0 4px 2px 0}.lyc .ly-codebox{margin:8px 0 2px;background:#f6ece0;border-radius:14px;padding:8px;text-align:center;font:800 19px var(--font-mono);letter-spacing:.1em;color:#b73700}.lyc .ly-guide{font-size:12px;color:var(--studio-muted);margin:6px 0 0}.lyc .ly-back{background:none;border:0;color:#b73700;font:800 14px var(--font-sans);padding:6px 0;cursor:pointer}
+/* progress bar with the reward icons, and the part-filled stamps */
+.lyc #ly-conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}.lyc .ly-pr{position:relative;height:30px;margin:2px 0 -2px}.lyc .ly-pri{position:absolute;top:0;transform:translateX(var(--tx,-50%));width:27px;height:27px;border-radius:50%;border:0;background:var(--card-muted);color:var(--card-fg);font-size:14px;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 0 0 1.5px var(--card-border)}.lyc .ly-pri:after{content:"";position:absolute;left:50%;bottom:-5px;width:2px;height:5px;margin-left:-1px;background:var(--card-border)}.lyc .ly-pri.hit{background:var(--card-accent);color:var(--card-accent-fg);box-shadow:0 0 0 2px var(--card-accent),0 3px 10px #0004}.lyc .ly-pri.next{animation:ly-pulse 1.4s ease-in-out infinite}.lyc .ly-pri span{line-height:1}
+.lyc .ly-next{font-size:.7rem;font-weight:700;opacity:.92;margin-top:2px}
+.lyc .stamp-slot.is-part{background:linear-gradient(to top,var(--card-stamp-ink) calc(var(--fill)*1%),var(--card-stamp-empty) calc(var(--fill)*1%));color:var(--card-fg);border-style:solid}.lyc .stamp-slot.is-part .stamp-icon-wrap{opacity:.0;position:absolute}.lyc .stamp-slot.is-part:after{content:'';position:absolute;inset:0;background:linear-gradient(to top,transparent calc(var(--fill)*1%),transparent 0)}.lyc .stamp-count-pill{white-space:nowrap}
+.lyc .flip-scene{cursor:pointer;-webkit-tap-highlight-color:transparent}.lyc .flip-scene:focus-visible{outline:3px solid var(--card-accent);outline-offset:3px;border-radius:18px}
+.lyc .ly-hint{display:inline-flex;align-items:center;gap:.3rem;font-weight:800;animation:ly-nudge 1.7s ease-in-out infinite;background:linear-gradient(100deg,currentColor 40%,var(--card-accent) 50%,currentColor 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:ly-nudge 1.7s ease-in-out infinite,ly-shine 2.4s linear infinite}
+.lyc .flip-card-inner.ly-peek{animation:ly-peek 1.5s ease .7s 1}
+@keyframes ly-sh{to{left:130%}}@keyframes ly-pulse{50%{transform:translateX(var(--tx,-50%)) scale(1.22)}}@keyframes ly-nudge{50%{transform:translateX(3px)}}@keyframes ly-shine{to{background-position:-150% 0}}@keyframes ly-peek{0%,100%{transform:rotateY(0)}30%{transform:rotateY(-16deg)}65%{transform:rotateY(9deg)}}
+@media (prefers-reduced-motion:reduce){.lyc .flip-card-inner{transition:none}.lyc .flip-card-inner.ly-peek,.lyc .ly-pri.next,.lyc .ly-hint,.lyc .ly-claim:before{animation:none}.lyc .ly-hint{-webkit-text-fill-color:currentColor;background:none}.lyc .flip-card-inner.is-flipped{transform:none}.lyc .card-face{backface-visibility:visible;-webkit-backface-visibility:visible;transition:opacity .25s}.lyc .card-face-back{transform:none;opacity:0;pointer-events:none}.lyc .is-flipped .card-face-back{opacity:1;pointer-events:auto}.lyc .is-flipped .card-face-front{opacity:0}}
+</style></head><body>
+<main id="app" aria-live="polite"></main><div id="toast" role="status"></div>
+<footer>Built by Pendekar SarBut, Inc. All rights reserved © 2026</footer>
+<script>
+/* ---- the card, copied from the Sarang shop ---- */
+const LY_PALS=[
+{id:'terracotta-butter',name:'Terracotta & Buttercream',bg:'#B73700',fg:'#FFF8E7',accent:'#F7E7CE',accentFg:'#6E1F00',muted:'rgba(255, 248, 231, 0.16)',border:'rgba(255, 248, 231, 0.36)',stampEmpty:'rgba(255, 248, 231, 0.12)',stampInk:'#FFF8E7',stampInkFg:'#B73700',shadow:'0 24px 50px -12px rgba(105, 31, 0, 0.42)'},
+{id:'butter-terracotta',name:'Buttercream & Terracotta',bg:'#FFF8E7',fg:'#B73700',accent:'#B73700',accentFg:'#FFF8E7',muted:'rgba(183, 55, 0, 0.09)',border:'rgba(183, 55, 0, 0.30)',stampEmpty:'rgba(183, 55, 0, 0.07)',stampInk:'#B73700',stampInkFg:'#FFF8E7',shadow:'0 24px 50px -12px rgba(183, 55, 0, 0.22)'},
+{id:'babyblue-butter',name:'Baby Blue & Buttercream',bg:'#8ECAE6',fg:'#14364B',accent:'#FFF8E7',accentFg:'#14364B',muted:'rgba(255, 248, 231, 0.38)',border:'rgba(20, 54, 75, 0.28)',stampEmpty:'rgba(255, 248, 231, 0.32)',stampInk:'#FFF8E7',stampInkFg:'#14364B',shadow:'0 24px 50px -12px rgba(45, 114, 148, 0.32)'},
+{id:'butter-babyblue',name:'Buttercream & Baby Blue',bg:'#FFF8E7',fg:'#215B7D',accent:'#8ECAE6',accentFg:'#14364B',muted:'rgba(142, 202, 230, 0.28)',border:'rgba(33, 91, 125, 0.28)',stampEmpty:'rgba(142, 202, 230, 0.18)',stampInk:'#8ECAE6',stampInkFg:'#14364B',shadow:'0 24px 50px -12px rgba(33, 91, 125, 0.20)'},
+{id:'pistachio-cream',name:'Pistachio & Warm Cream',bg:'#6A994E',fg:'#FFF8E7',accent:'#F7E7CE',accentFg:'#28421B',muted:'rgba(255, 248, 231, 0.18)',border:'rgba(255, 248, 231, 0.35)',stampEmpty:'rgba(255, 248, 231, 0.14)',stampInk:'#FFF8E7',stampInkFg:'#386641',shadow:'0 24px 50px -12px rgba(56, 102, 65, 0.36)'},
+{id:'espresso-honey',name:'Espresso & Honey Gold',bg:'#3D2314',fg:'#FFF8E7',accent:'#F4A261',accentFg:'#2B160B',muted:'rgba(244, 162, 97, 0.16)',border:'rgba(244, 162, 97, 0.38)',stampEmpty:'rgba(255, 248, 231, 0.10)',stampInk:'#F4A261',stampInkFg:'#2B160B',shadow:'0 24px 50px -12px rgba(28, 14, 7, 0.48)'}];
+const LY_STYLES=[
+{id:'retro',cssClass:'theme-retro',fullName:'Retro Bakery Ticket',eyebrow:'ADMIT ONE • EST. 2015',flavors:['Original Salt','Whipped Butter','Garlic Cream','Truffle Salt','Honey Butter','Red Bean','Matcha Cream','Cheddar Crust','Cinnamon Roll','Golden Box']},
+{id:'riso',cssClass:'theme-riso',fullName:'Risograph Zine Stamp Card',eyebrow:'SOY INK PRINT #042',flavors:['Sea Salt Flake','Cultured Pat','Brioche Swirl','Sourdough Roll','Brown Butter','Salted Caramel','Sesame Crust','Vanilla Bean','Almond Glaze','Baker Box']},
+{id:'cloud',cssClass:'theme-cloud',fullName:'Cloud & Sky Patisserie Pass',eyebrow:'FLUFFY TIER MEMBER',flavors:['Cloud Cream','Milk Butter','Sky Salt Roll','Earl Grey Cream','Berry Butter','Soft Brioche','Cotton Cheesecake','Custard Puff','Lemon Curd','Dream Box']},
+{id:'swiss',cssClass:'theme-swiss',fullName:'Minimalist Swiss Grid Ledger',eyebrow:'INDEX // SB-10-GRID',flavors:['01 / Classic','02 / Butter','03 / Dip Perk','04 / Garlic','05 / Truffle','06 / 50% Perk','07 / Sesame','08 / Honey','09 / Espresso','10 / Full Box']},
+{id:'botanical',cssClass:'theme-botanical',fullName:'Botanical Café Punch Card',eyebrow:'ORGANIC WHEAT & BUTTER',flavors:['Pistachio Cream','Herb Butter','Oat Salt Roll','Matcha Swirl','Fig & Honey','Rosemary Salt','Almond Butter','Chamomile Tea','Olive Loaf','Garden Box']},
+{id:'wax',cssClass:'theme-wax',fullName:'Artisanal Wax-Seal VIP Club',eyebrow:'RESERVE GUILD • GOLD',flavors:['Gold Leaf Salt','Espresso Butter','Hazelnut Praline','Dark Cacao','Smoked Sea Salt','Bourbon Vanilla','Roasted Chestnut','Caramelized Brioche','Truffle Honey','Royal Box']}];
+function lyStampSvg(index){const icons=[`<svg viewBox="0 0 32 32" width="100%" height="100%" fill="none"> <path d="M4 20C4 14.5 9.5 10 16 10C22.5 10 28 14.5 28 20C28 22.8 25.2 24 21.5 24H10.5C6.8 24 4 22.8 4 20Z" fill="currentColor"/> <path d="M10.5 11.2C11.8 14.5 11.8 19.2 10.5 23.5M16 10.2C16.8 14.2 16.8 19.5 16 23.8M21.5 11.2C20.2 14.5 20.2 19.2 21.5 23.5" stroke="var(--card-stamp-ink)" stroke-width="2.1" stroke-linecap="round"/> </svg>`,`<svg viewBox="0 0 32 32" width="100%" height="100%" fill="none"> <rect x="6" y="10" width="20" height="13" rx="3" fill="currentColor"/> <path d="M4 23H28" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/> <circle cx="12" cy="15" r="1.4" fill="var(--card-stamp-ink)"/> <circle cx="19" cy="18" r="1.4" fill="var(--card-stamp-ink)"/> </svg>`,`<svg viewBox="0 0 32 32" width="100%" height="100%" fill="none"> <path d="M16 4L19.5 11.5L27.8 12.5L21.6 18.2L23.3 26.5L16 22.4L8.7 26.5L10.4 18.2L4.2 12.5L12.5 11.5L16 4Z" fill="currentColor"/> </svg>`,`<svg viewBox="0 0 32 32" width="100%" height="100%" fill="none"> <path d="M16 27V6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/> <ellipse cx="12" cy="11" rx="3" ry="1.8" transform="rotate(-35 12 11)" fill="currentColor"/> <ellipse cx="20" cy="11" rx="3" ry="1.8" transform="rotate(35 20 11)" fill="currentColor"/> <ellipse cx="12" cy="17" rx="3" ry="1.8" transform="rotate(-35 12 17)" fill="currentColor"/> <ellipse cx="20" cy="17" rx="3" ry="1.8" transform="rotate(35 20 17)" fill="currentColor"/> </svg>`,`<svg viewBox="0 0 32 32" width="100%" height="100%" fill="none"> <path d="M16 17V27" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/> <ellipse cx="16" cy="11" rx="5" ry="7" stroke="currentColor" stroke-width="2.2"/> <ellipse cx="16" cy="11" rx="2.2" ry="7" stroke="currentColor" stroke-width="1.8"/> </svg>`,`<svg viewBox="0 0 32 32" width="100%" height="100%" fill="none"> <path d="M5 23L7 10L13 15L16 8L19 15L25 10L27 23H5Z" fill="currentColor"/> </svg>`];if(index===2)return icons[2];if(index===5)return icons[5];if(index===9)return icons[5];return icons[index%5]}
+const lyHinted=()=>{try{return localStorage.getItem('td_lyf')==='1'}catch(e){return false}};
+const lyPal=(style,cfg)=>{cfg=cfg||LYP;const c=(cfg.custom||{})[style];if(c)return{bg:c.bg,fg:c.fg,accent:c.accent||c.fg,accentFg:c.accentFg||c.bg,muted:c.fg+'29',border:c.fg+'5c',stampEmpty:c.fg+'1f',stampInk:c.accent||c.fg,stampInkFg:c.accentFg||c.bg,shadow:'0 24px 50px -12px #0006'};return LY_PALS.find(p=>p.id===(cfg.pal||{})[style])||LY_PALS[0]};
+const lyVars=p=>`--card-bg:${p.bg};--card-fg:${p.fg};--card-accent:${p.accent};--card-accent-fg:${p.accentFg};--card-muted:${p.muted};--card-border:${p.border};--card-stamp-empty:${p.stampEmpty};--card-stamp-ink:${p.stampInk};--card-stamp-ink-fg:${p.stampInkFg};--card-shadow:${p.shadow}`;
+const lyPts=cfg=>{const o=[];for(const r of cfg.rewards||[]){if(r.every)for(let p=r.every;p<=cfg.size;p+=r.every)o.push({p,r});else if(r.at)o.push({p:r.at,r})}return o.sort((a,b)=>a.p-b.p)};
+const lyFmtS=u=>{const x=Math.round(u)/100;return(x%1===0?x.toFixed(0):x.toFixed(2).replace(/0$/,''))};
+/* the card: d = {units (1/100 stamp, this card's position), code, name, rewards, cfg}; preview = the owner's studio (no flip hint, no taps) */
+function lyCardHtml(d,o){o=o||{};const cfg=d.cfg||LYP,sid=o.style||cfg.style||'retro',st=LY_STYLES.find(s=>s.id===sid)||LY_STYLES[0],pal=lyPal(sid,cfg),size=cfg.size||10,pos=Math.max(0,Math.min(size*100,d.pos||0)),pts=lyPts(cfg),step=cfg.steps===100?1:25,fl=o.flipped!==undefined?o.flipped:LYFLIP;
+let slots='';for(let i=0;i<size;i++){const su=Math.max(0,Math.min(100,pos-i*100)),sh=Math.floor(su/step)*step,full=sh>=100,part=!full&&sh>0,half=part&&sh===50,pin=pts.find(x=>x.p===i+1),unl=pin&&pos>=(i+1)*100,fresh=(d.pop||[]).includes(i);
+slots+=`<div ${o.preview?'':`onclick="lyTapS(event,${i})"`} class="stamp-slot${full?' is-full':''}${half?' is-half':''}${part&&!half?' is-part':''}${unl?' milestone-unlocked':''}${fresh?' just-stamped':''}" style="${part&&!half?'--fill:'+sh+';':''}" role="img" aria-label="Stamp ${i+1}${full?' filled':part?' '+sh+'% filled':''}${st.flavors[i%10]?': '+st.flavors[i%10]:''}">${pin?`<span class="milestone-pin">${esc(pin.r.icon)}</span>`:''}${full||half?`<div class="stamp-icon-wrap">${lyStampSvg(i)}</div>`:`<span class="stamp-number" style="${part?'color:var(--card-fg);opacity:1;position:relative;z-index:2':''}">${i+1}</span>`}${part?`<span class="stamp-half-badge">${sh===50?'½':sh+'%'}</span>`:''}</div>`}
+const next=pts.find(x=>x.p*100>pos),left=next?lyFmtS(next.p*100-pos):'';
+const icons=pts.map(x=>{const hit=pos>=x.p*100,nx=next&&x===next;return`<button type="button" class="ly-pri${hit?' hit':''}${nx?' next':''}" style="left:${x.p/size*100}%;${x.p/size>=.95?'--tx:-100%':x.p/size<=.05?'--tx:0%':''}" ${o.preview?'':`onclick="lyTapS(event,-1)"`} aria-label="${esc(x.r.name)} at ${x.p} stamps${hit?' reached':''}"><span>${esc(x.r.icon)}</span></button>`}).join('');
+const wallet=(d.rewards||[]).filter(r=>!r.used&&!r.expired).slice(0,3).map(r=>`<div class="wallet-item unlocked" ${o.preview?'':`onclick="event.stopPropagation();lyCopy('${esc(r.code)}')" style="cursor:pointer"`}><div><div style="font-weight:800;font-size:.72rem">${esc(r.icon)} ${esc(r.name)}</div><div style="font-size:.62rem;opacity:.85">${esc(r.code)}${r.shop?' · shop only':''}</div></div></div>`).join('')||pts.slice(0,3).map(x=>`<div class="wallet-item"><div><div style="font-weight:800;font-size:.72rem">${x.p} Stamps • ${esc(x.r.name)}</div><div style="font-size:.62rem;opacity:.85">${lyFmtS(Math.max(0,x.p*100-pos))} left</div></div></div>`).join('');
+const qr=d.code&&typeof dQrSvg=='function'?dQrSvg(d.code):'';
+return`<article class="card-unit ${st.cssClass}" style="${lyVars(pal)}"><div class="flip-scene" ${o.preview?'':`onclick="lyFlip(event)" role="button" tabindex="0" aria-pressed="${fl}" aria-label="Loyalty card. Tap to flip it over." onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();lyFlip()}"`}><div class="flip-card-inner${fl?' is-flipped':''}${!fl&&!o.preview&&!lyHinted()?' ly-peek':''}" id="ly-flip"><div class="card-face card-face-front"><div class="card-inner-frame"><div class="card-header"><div><div class="card-eyebrow">${st.eyebrow}</div><div class="card-brand">${(()=>{const a=esc((cfg.app||'Royal Sarbut').toUpperCase());return LYFULL&&!o.preview?a.replace(' ','<br>'):a})()}</div></div><div class="card-header-right"><span class="stamp-count-pill">${lyFmtS(pos)} / ${size}</span></div></div>
+<div class="stamp-grid">${slots}</div><div class="progress-section"><div class="ly-pr" aria-hidden="false">${icons}</div><div class="progress-track"><div class="progress-fill" style="width:${pos/(size*100)*100}%"></div></div><div class="ly-next">${next?`${left} more → ${esc(next.r.icon)} ${esc(next.r.name)}`:'Card complete! 🎉'}</div></div>
+<div class="card-footer">${o.preview||lyHinted()?'<span>TAP THE CARD TO FLIP</span>':'<span class="ly-hint">☝ Tap the card to flip it</span>'}${o.preview||!d.code?`<span style="font-family:var(--font-mono);font-weight:700">#${esc(d.code||'SB-••••••')}</span>`:`<button type="button" class="ly-mcode" onclick="event.stopPropagation();lyCopy('${esc(d.code)}')" aria-label="Member code ${esc(d.code)}. Tap to copy.">#${esc(d.code)}<small>tap to copy</small></button>`}</div></div></div>
+<div class="card-face card-face-back"><div class="back-header"><div><div class="card-eyebrow">MEMBER PASS & REWARDS</div><div style="font-weight:800;font-size:.95rem">${esc((d.name||'MEMBER').toUpperCase())}</div></div></div><div class="back-body"><div class="qr-box"><div style="width:82px;height:82px">${qr}</div><span class="qr-code-id" ${o.preview||!d.code?'':`onclick="event.stopPropagation();lyCopy('${esc(d.code)}')" style="cursor:pointer"`}>${esc(d.code||'SB-••••••')}</span></div><div class="reward-wallet-list">${wallet}</div></div><div class="back-footer"><span>TAP TO FLIP BACK</span><span>${size} STAMPS = 1 CARD</span></div></div></div></div></article>`}
+</script>
+<script>
+/* ======================================================================
+   Royal Sarbut platform: DEMO. Everything below is pretend data kept in
+   this browser (localStorage). No real logins, WhatsApp codes or API keys.
+   The card look above this block is copied from the Sarang shop.
+   ====================================================================== */
+const APP = 'Royal Sarbut';
+const DBK = 'argos_demo_v1';
+let LYFLIP = false, LYFULL = false, LYM = null;
+let LYP = { rewards: [], size: 10, style: 'retro', pal: {}, custom: {}, steps: 25, app: APP };
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rid = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'ABCDEFGHJKMNPQRTUVWXYZ2346789'[b % 29]).join('');
+const nwa = s => { let d = String(s || '').replace(/\D/g, '').replace(/^00/, ''); if (d.startsWith('620')) d = '62' + d.slice(3); else if (d.startsWith('0')) d = '62' + d.slice(1); else if (/^8\d{8,10}$/.test(d)) d = '62' + d; return d; };
+const PLATS = [['web', 'Website'], ['gofood', 'GoFood'], ['grab', 'GrabFood'], ['shopee', 'ShopeeFood'], ['pos', 'Till (in store)']];
+const platName = p => (PLATS.find(x => x[0] === p) || [p, p])[1];
+
+/* ---------- pretend database ---------- */
+function blank() { return { stores: [], customers: {}, ownerPw: 'demo' }; }
+function load() { try { const v = JSON.parse(localStorage.getItem(DBK) || 'null'); return v && Array.isArray(v.stores) ? v : blank(); } catch (e) { return blank(); } }
+let DB = load();
+function save() { try { localStorage.setItem(DBK, JSON.stringify(DB)); } catch (e) { toast('This browser cannot save the demo data.'); } }
+let S = (() => { try { return JSON.parse(sessionStorage.getItem('argos_s') || 'null') || { view: 'home' }; } catch (e) { return { view: 'home' }; } })();
+function go(view, extra) { S = { ...S, ...(extra || {}), view }; try { sessionStorage.setItem('argos_s', JSON.stringify(S)); } catch (e) {} draw(); window.scrollTo(0, 0); }
+const storeById = id => DB.stores.find(s => s.id === id);
+const myStore = () => S.store ? storeById(S.store) : null;
+
+/* a card applies to all of a store's branches, or to the ones ticked; a branch belongs to one card only */
+const cardOfBranch = (st, bid) => st.cards.find(c => c.apply === 'all' || (Array.isArray(c.apply) && c.apply.includes(bid)));
+const cardCfg = c => ({ size: c.size, rewards: c.rewards, style: c.style, pal: { [c.style]: c.pal }, custom: {}, steps: 25, app: c.name });
+const memberCode = (wa, cardId) => { let h = 0; const t = wa + '|' + cardId; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; let o = ''; for (let i = 0; i < 6; i++) { o += 'ABCDEFGHJKMNPQRTUVWXYZ2346789'[h % 29]; h = Math.floor(h / 29) + i * 7919; } return 'SB-' + o; };
+
+/* one stamp for a member, on the card of the branch the order came from; rewards are given when a stamp count is reached */
+function stamp(st, wa, bid, units) {
+  const c = cardOfBranch(st, bid); if (!c) return { ok: false, why: 'This branch has no card yet.' };
+  st.members = st.members || {}; const m = st.members[wa] = st.members[wa] || {}; const mc = m[c.id] = m[c.id] || { u: 0, got: [], rewards: [] };
+  const S0 = c.size * 100, before = mc.u; mc.u += units;
+  for (let cy = Math.floor(before / S0); cy <= Math.floor(mc.u / S0); cy++) for (const r of c.rewards) {
+    const key = cy + '_' + r.id, need = cy * S0 + r.at * 100; if (mc.got.includes(key) || mc.u < need) continue;
+    mc.got.push(key); mc.rewards.push({ code: 'SBR-' + rid(6), name: r.name, icon: r.icon, at: Date.now(), exp: Date.now() + 30 * 864e5, used: false, expired: false });
+  }
+  DB.customers[wa] = DB.customers[wa] || { name: 'Guest', joined: [] };
+  if (!DB.customers[wa].joined.includes(st.id)) DB.customers[wa].joined.push(st.id);
+  save(); return { ok: true, card: c };
+}
+
+/* ---------- small UI helpers ---------- */
+let TT = 0;
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(TT); TT = setTimeout(() => e.classList.remove('on'), 2200); }
+async function lyCopy(t) { try { await navigator.clipboard.writeText(t); toast('Copied ' + t); } catch (e) { toast(t); } }
+function lyFlip() { LYFLIP = !LYFLIP; document.querySelectorAll('.flip-card-inner').forEach(e => e.classList.toggle('is-flipped', LYFLIP)); try { localStorage.setItem('td_lyf', '1'); } catch (e) {} }
+function lyTapS(ev) { ev.stopPropagation(); const el = ev.currentTarget; el.classList.remove('ly-t-bounce'); void el.offsetWidth; el.classList.add('ly-t-bounce'); }
+const field = (id, label, attrs = '') => `<label class="lb" for="${id}">${label}</label><input class="in" id="${id}" ${attrs}>`;
+const back = (to, label = 'Back') => `<button type="button" class="back" onclick="go('${to}')">← ${label}</button>`;
+const demoNote = '<p class="demo">Demo: everything is kept in this browser only. No real logins, WhatsApp codes or API keys.</p>';
+function cardBox(c, st, opts = {}) {
+  const cfg = cardCfg(c); LYP = cfg;
+  return `<div class="lyc cardbox">${lyCardHtml({ pos: opts.pos || 0, code: opts.code || '', name: opts.name || '', rewards: opts.rewards || [], cfg }, { preview: !!opts.preview })}</div>`;
+}
+
+/* ---------- views ---------- */
+const V = {};
+V.home = () => `<section class="hero"><h1>${APP}</h1><p>One loyalty card platform for every store: stores create their own cards, customers collect stamps everywhere with one WhatsApp number.</p>
+  <div class="tiles"><button class="tile" onclick="go('custLogin')"><b>I'm a customer</b><span>See my cards and rewards</span></button>
+  <button class="tile" onclick="go('storeAuth')"><b>I own a store</b><span>Sign up or log in, make your card</span></button>
+  <button class="tile" onclick="go('ownerLogin')"><b>Platform owner</b><span>Approve stores, see everything</span></button></div>${demoNote}</section>`;
+
+/* platform owner */
+V.ownerLogin = () => `${back('home')}<h2>Platform owner</h2>${field('opw', 'Password', 'type="password" autocomplete="current-password" placeholder="Demo password: demo"')}<button class="bt" onclick="ownerIn()">Log in</button>${demoNote}`;
+function ownerIn() { if (($('#opw').value || '') !== DB.ownerPw) return toast('Wrong password (the demo password is: demo)'); go('owner', { role: 'owner' }); }
+V.owner = () => { if (S.role !== 'owner') return V.ownerLogin();
+  const pend = DB.stores.filter(s => s.status === 'pending'), ok = DB.stores.filter(s => s.status === 'approved'), no = DB.stores.filter(s => s.status === 'rejected');
+  const row = s => `<div class="row"><div><b>${esc(s.name)}</b><small>${esc(s.owner)} · ${esc(s.wa)} · ${(s.branches || []).length} branches · ${(s.cards || []).length} cards · ${Object.keys(s.members || {}).length} members</small></div>${s.status === 'pending' ? `<div class="acts"><button class="bt s" onclick="setStatus('${s.id}','approved')">Approve</button><button class="bt s g" onclick="setStatus('${s.id}','rejected')">Reject</button></div>` : `<span class="pill ${s.status}">${s.status}</span>`}</div>`;
+  return `<div class="top"><h2>Platform owner</h2><button class="bt s g" onclick="go('home',{role:''})">Log out</button></div>
+  <h3>Waiting for approval (${pend.length})</h3>${pend.map(row).join('') || '<p class="muted">No store is waiting.</p>'}
+  <h3>Approved stores (${ok.length})</h3>${ok.map(row).join('') || '<p class="muted">None yet.</p>'}
+  ${no.length ? `<h3>Rejected</h3>${no.map(row).join('')}` : ''}
+  <h3>Customers</h3><p class="muted">${Object.keys(DB.customers).length} customers in the demo.</p>
+  <button class="bt g" onclick="resetDemo()">Reset the demo data</button>${demoNote}`; };
+function setStatus(id, v) { const s = storeById(id); if (!s) return; s.status = v; save(); draw(); toast(v === 'approved' ? 'Store approved' : 'Store rejected'); }
+function resetDemo() { if (!confirm('Delete all demo stores, cards and customers in this browser?')) return; DB = blank(); save(); go('home', { role: '', store: '', cust: '' }); }
+
+/* store owner */
+V.storeAuth = () => `${back('home')}<h2>Store owner</h2><div class="seg"><button class="${S.tab !== 'login' ? 'on' : ''}" onclick="go('storeAuth',{tab:'signup'})">Sign up</button><button class="${S.tab === 'login' ? 'on' : ''}" onclick="go('storeAuth',{tab:'login'})">Log in</button></div>
+  ${S.tab === 'login' ? `${field('lwa', 'WhatsApp number', 'inputmode="tel" placeholder="0812…"')}${field('lpw', 'Password', 'type="password"')}<button class="bt" onclick="storeIn()">Log in</button>`
+  : `${field('sn', 'Store name', 'maxlength="40" placeholder="e.g. Kukusan Kitchen"')}${field('so', 'Your name', 'maxlength="40"')}${field('swa', 'Your WhatsApp number', 'inputmode="tel" placeholder="0812…"')}${field('spw', 'Password (6+ characters)', 'type="password"')}<button class="bt" onclick="storeUp()">Sign up</button><p class="muted">The platform owner approves new stores before they can make cards.</p>`}${demoNote}`;
+function storeUp() { const n = $('#sn').value.trim(), o = $('#so').value.trim(), wa = nwa($('#swa').value), pw = $('#spw').value;
+  if (!n || !o) return toast('Fill in the store name and your name.'); if (wa.length < 9) return toast('Type a valid WhatsApp number.'); if (pw.length < 6) return toast('The password needs 6 characters or more.');
+  if (DB.stores.some(s => s.wa === wa)) return toast('This number already has a store. Log in instead.');
+  const st = { id: 'st' + rid(5).toLowerCase(), name: n, owner: o, wa, pw, status: 'pending', at: Date.now(), branches: [], cards: [], members: {}, keys: [] };
+  DB.stores.push(st); save(); go('store', { role: 'store', store: st.id }); }
+function storeIn() { const wa = nwa($('#lwa').value), pw = $('#lpw').value, st = DB.stores.find(s => s.wa === wa && s.pw === pw); if (!st) return toast('Number or password is wrong.'); go('store', { role: 'store', store: st.id }); }
+V.store = () => { const st = myStore(); if (S.role !== 'store' || !st) return V.storeAuth();
+  const head = `<div class="top"><h2>${esc(st.name)}</h2><button class="bt s g" onclick="go('home',{role:'',store:''})">Log out</button></div>`;
+  if (st.status === 'pending') return head + `<div class="note">Waiting for the platform owner to approve your store. Ask them to open "Platform owner" in this demo and approve <b>${esc(st.name)}</b>.</div>${demoNote}`;
+  if (st.status === 'rejected') return head + `<div class="note bad">Your store was not approved.</div>`;
+  const br = st.branches.map(b => `<div class="row"><div><b>${esc(b.name)}</b><small>${platName(b.plat)} · card: ${esc((cardOfBranch(st, b.id) || {}).name || 'none yet')}</small></div><button class="bt s g" onclick="delBranch('${b.id}')">Remove</button></div>`).join('') || '<p class="muted">Add your branches: website, GoFood, GrabFood, ShopeeFood, till.</p>';
+  const cards = st.cards.map(c => `<div class="cardrow">${cardBox(c, st, { preview: true, pos: 0 })}<div class="cardmeta"><b>${esc(c.icon)} ${esc(c.name)}</b><small>${c.size} stamps · ${c.rewards.length} rewards · ${c.apply === 'all' ? 'all branches' : (c.apply.length + ' branch' + (c.apply.length === 1 ? '' : 'es'))}</small><div class="acts"><button class="bt s" onclick="editCard('${c.id}')">Edit</button><button class="bt s g" onclick="delCard('${c.id}')">Delete</button></div></div></div>`).join('') || '<p class="muted">No card yet. Make your first card.</p>';
+  const mem = Object.entries(st.members || {}).map(([wa, m]) => `<div class="row"><div><b>${esc((DB.customers[wa] || {}).name || 'Guest')}</b><small>${esc(wa)} · ${st.cards.filter(c => m[c.id]).map(c => esc(c.name) + ' ' + (m[c.id].u % (c.size * 100)) / 100 + '/' + c.size).join(' · ')}</small></div></div>`).join('') || '<p class="muted">No members yet.</p>';
+  return head + `<h3>Branches</h3>${br}<div class="inl"><input class="in" id="bn" placeholder="Branch name, e.g. Kukusan GoFood" maxlength="40"><select class="in" id="bp">${PLATS.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('')}</select><button class="bt s" onclick="addBranch()">Add</button></div>
+  <h3>Cards</h3>${cards}<button class="bt" onclick="editCard('')">＋ New card</button>
+  <h3>Give a stamp (demo)</h3><p class="muted">In the real platform this comes from your website, till or kitchen display through your API key.</p><div class="inl"><input class="in" id="gwa" placeholder="Customer WhatsApp" inputmode="tel"><select class="in" id="gbr">${st.branches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select><button class="bt s" onclick="giveStamp()">Give</button></div>
+  <h3>Members</h3>${mem}
+  <h3>API keys</h3><p class="muted">A key lets your website, till or kitchen display talk to ${APP}. In this demo the keys are only examples.</p>${(st.keys || []).map(k => `<div class="row"><code>${esc(k)}</code></div>`).join('')}<button class="bt g" onclick="newKey()">Make a key</button>${demoNote}`; };
+function addBranch() { const st = myStore(), n = $('#bn').value.trim(), p = $('#bp').value; if (!n) return toast('Type the branch name.'); st.branches.push({ id: 'b' + rid(5).toLowerCase(), name: n, plat: p }); save(); draw(); }
+function delBranch(id) { const st = myStore(); st.branches = st.branches.filter(b => b.id !== id); st.cards.forEach(c => { if (Array.isArray(c.apply)) c.apply = c.apply.filter(x => x !== id); }); save(); draw(); }
+function delCard(id) { const st = myStore(); if (!confirm('Delete this card? Members keep their history in the demo.')) return; st.cards = st.cards.filter(c => c.id !== id); save(); draw(); }
+function giveStamp() { const st = myStore(), wa = nwa($('#gwa').value), bid = $('#gbr').value; if (wa.length < 9) return toast('Type the customer\'s WhatsApp number.'); if (!bid) return toast('Add a branch first.'); const r = stamp(st, wa, bid, 100); toast(r.ok ? 'Stamp added on ' + r.card.name : r.why); draw(); }
+function newKey() { const st = myStore(); st.keys = st.keys || []; st.keys.push('ar_demo_' + rid(16).toLowerCase()); save(); draw(); }
+
+/* card editor */
+let ED = null;
+function editCard(id) { const st = myStore(); const c = id ? st.cards.find(x => x.id === id) : null;
+  ED = c ? JSON.parse(JSON.stringify(c)) : { id: 'c' + rid(5).toLowerCase(), name: st.name + ' Club', icon: '⭐', style: 'retro', pal: 'terracotta-butter', size: 10, rewards: [{ id: 'r' + rid(4).toLowerCase(), at: 5, name: 'Free drink', icon: '🥤' }, { id: 'r' + rid(4).toLowerCase(), at: 10, name: 'Free meal', icon: '🎁' }], apply: 'all', isNew: !c };
+  go('card'); }
+V.card = () => { const st = myStore(); if (!st || !ED) return V.store();
+  const used = new Set(st.cards.filter(c => c.id !== ED.id).flatMap(c => c.apply === 'all' ? st.branches.map(b => b.id) : c.apply));
+  const allTaken = st.cards.some(c => c.id !== ED.id && c.apply === 'all');
+  return `${back('store', 'Back to the store')}<h2>${ED.isNew ? 'New card' : 'Edit card'}</h2><div class="split"><div>
+  ${field('cn', 'Card name', `maxlength="30" value="${esc(ED.name)}" oninput="ED.name=this.value;prev()"`)}${field('ci', 'Icon (one emoji)', `maxlength="4" value="${esc(ED.icon)}" oninput="ED.icon=this.value"`)}
+  <span class="lb">Style</span><div class="chips">${LY_STYLES.map(s => `<button type="button" class="chip ${ED.style === s.id ? 'on' : ''}" onclick="ED.style='${s.id}';draw()">${esc(s.id.charAt(0).toUpperCase() + s.id.slice(1))}</button>`).join('')}</div>
+  <span class="lb">Colours</span><div class="chips">${LY_PALS.map(p => `<button type="button" class="sw ${ED.pal === p.id ? 'on' : ''}" title="${esc(p.name)}" aria-label="${esc(p.name)}" onclick="ED.pal='${p.id}';draw()"><i style="background:${p.bg}"></i><i style="background:${p.accent}"></i></button>`).join('')}</div>
+  ${field('cs', 'Stamps on one card (4 to 20)', `type="number" min="4" max="20" value="${ED.size}" onchange="ED.size=Math.max(4,Math.min(20,Math.round(+this.value||10)));ED.rewards.forEach(r=>r.at=Math.min(r.at,ED.size));draw()"`)}
+  <span class="lb">Rewards</span>${ED.rewards.map((r, i) => `<div class="inl"><input class="in w4" type="number" min="1" max="${ED.size}" value="${r.at}" aria-label="At how many stamps" onchange="ED.rewards[${i}].at=Math.max(1,Math.min(ED.size,Math.round(+this.value||1)));draw()"><input class="in w3" maxlength="4" value="${esc(r.icon)}" aria-label="Icon" onchange="ED.rewards[${i}].icon=this.value;draw()"><input class="in" maxlength="40" value="${esc(r.name)}" aria-label="Reward name" onchange="ED.rewards[${i}].name=this.value;draw()"><button class="bt s g" aria-label="Remove reward" onclick="ED.rewards.splice(${i},1);draw()">✕</button></div>`).join('')}${ED.rewards.length < 6 ? `<button class="bt s g" onclick="ED.rewards.push({id:'r'+rid(4).toLowerCase(),at:ED.size,name:'New reward',icon:'🎁'});draw()">＋ Reward</button>` : ''}
+  <span class="lb">This card applies to</span><label class="ck"><input type="radio" name="ap" ${ED.apply === 'all' ? 'checked' : ''} ${used.size || allTaken ? 'disabled' : ''} onchange="ED.apply='all';draw()"> All branches${used.size || allTaken ? ' (another card already uses some)' : ''}</label>
+  <label class="ck"><input type="radio" name="ap" ${ED.apply !== 'all' ? 'checked' : ''} onchange="ED.apply=[];draw()"> Chosen branches</label>
+  ${ED.apply !== 'all' ? (st.branches.map(b => `<label class="ck sub"><input type="checkbox" ${ED.apply.includes(b.id) ? 'checked' : ''} ${used.has(b.id) || allTaken ? 'disabled' : ''} onchange="tglBr('${b.id}',this.checked)"> ${esc(b.name)} <small>${platName(b.plat)}${used.has(b.id) || allTaken ? ' · used by another card' : ''}</small></label>`).join('') || '<p class="muted">Add branches on the store page first.</p>') : ''}
+  <button class="bt" onclick="saveCard()">Save card</button></div><div id="prev">${cardBox(ED, st, { preview: true, pos: 0 })}</div></div>`; };
+function prev() { const st = myStore(), e = $('#prev'); if (e) e.innerHTML = cardBox(ED, st, { preview: true }); }
+function tglBr(id, on) { if (!Array.isArray(ED.apply)) ED.apply = []; ED.apply = on ? [...new Set([...ED.apply, id])] : ED.apply.filter(x => x !== id); }
+function saveCard() { const st = myStore(); ED.name = (ED.name || '').trim(); if (!ED.name) return toast('Give the card a name.'); if (!ED.rewards.length) return toast('Add at least one reward.');
+  const c = { ...ED }; delete c.isNew; const i = st.cards.findIndex(x => x.id === c.id); if (i >= 0) st.cards[i] = c; else st.cards.push(c); save(); ED = null; go('store'); toast('Card saved'); }
+
+/* customer */
+V.custLogin = () => `${back('home')}<h2>My cards</h2>${field('cn2', 'Your name', 'maxlength="40" autocomplete="name"')}${field('cwa', 'WhatsApp number', 'inputmode="tel" autocomplete="tel" placeholder="0812…"')}${field('cco', 'Code from WhatsApp', 'inputmode="numeric" maxlength="6" placeholder="Demo: any 6 digits"')}<button class="bt" onclick="custIn()">Open my cards</button>${demoNote}`;
+function custIn() { const wa = nwa($('#cwa').value), n = $('#cn2').value.trim(), code = ($('#cco').value || '').replace(/\D/g, '');
+  if (wa.length < 9) return toast('Type a valid WhatsApp number.'); if (code.length !== 6) return toast('Type the 6-digit code (any 6 digits in the demo).');
+  const c = DB.customers[wa] = DB.customers[wa] || { name: n || 'Guest', joined: [] }; if (n && (!c.name || c.name === 'Guest')) c.name = n; save(); go('cust', { role: 'cust', cust: wa, ci: 0 }); }
+function custCards(wa) { const out = []; for (const st of DB.stores.filter(s => s.status === 'approved')) for (const c of st.cards) { const m = ((st.members || {})[wa] || {})[c.id]; const joined = (DB.customers[wa] || {}).joined || []; if (m || joined.includes(st.id)) out.push({ st, c, m: m || { u: 0, rewards: [] } }); } return out; }
+V.cust = () => { const wa = S.cust; if (S.role !== 'cust' || !wa) return V.custLogin(); const cu = DB.customers[wa] || { name: 'Guest' };
+  const L = custCards(wa), i = Math.max(0, Math.min(S.ci || 0, L.length - 1));
+  let body = '';
+  if (!L.length) body = '<div class="note">No cards yet. Join a store below, or order from one.</div>';
+  else { const { st, c, m } = L[i], pos = m.u % (c.size * 100), cyc = Math.floor(m.u / (c.size * 100)), act = m.rewards.filter(r => !r.used), code = memberCode(wa, c.id);
+    body = `<div class="lyc custcard">${(LYP = cardCfg(c), lyCardHtml({ pos, code, name: cu.name, rewards: act, cfg: LYP }))}</div>
+    ${L.length > 1 ? `<div class="chips sw2" role="tablist" aria-label="Your cards">${L.map((x, k) => `<button type="button" role="tab" aria-selected="${k === i}" class="chip ${k === i ? 'on' : ''}" onclick="go('cust',{ci:${k}})">${esc(x.c.icon)} ${esc(x.c.name)} <small>${(x.m.u % (x.c.size * 100)) / 100}/${x.c.size}</small></button>`).join('')}</div>` : ''}
+    <p class="muted">${esc(st.name)} · ${cyc > 0 ? 'Card ' + (cyc + 1) + ' · ' : ''}${pos / 100} of ${c.size} stamps · member code <button class="link" onclick="lyCopy('${code}')">${code}</button></p>
+    ${act.map(r => `<button class="row tap" onclick="lyCopy('${r.code}')"><div><b>${esc(r.icon)} ${esc(r.name)}</b><small>${esc(r.code)} · tap to copy · until ${new Date(r.exp).toLocaleDateString()}</small></div></button>`).join('')}
+    <details class="demo-box"><summary>Demo: pretend an order</summary><p class="muted">In the real platform the store's website or kitchen display adds the stamp.</p><div class="inl"><select class="in" id="obr">${st.branches.filter(b => cardOfBranch(st, b.id) === c).map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select><button class="bt s" onclick="pretend('${st.id}')">Add a stamp</button></div></details>`; }
+  const others = DB.stores.filter(s => s.status === 'approved' && s.cards.length && !((cu.joined || []).includes(s.id)));
+  return `<div class="top"><h2>Hi ${esc(cu.name)}</h2><button class="bt s g" onclick="go('home',{role:'',cust:''})">Log out</button></div>${body}
+  <h3>Join a store</h3>${others.map(s => `<div class="row"><div><b>${esc(s.name)}</b><small>${s.cards.map(c => esc(c.icon + ' ' + c.name)).join(' · ')}</small></div><button class="bt s" onclick="joinStore('${s.id}')">Join</button></div>`).join('') || '<p class="muted">No other store to join.</p>'}${demoNote}`; };
+function joinStore(id) { const cu = DB.customers[S.cust]; cu.joined = [...new Set([...(cu.joined || []), id])]; save(); draw(); toast('Joined'); }
+function pretend(stId) { const st = storeById(stId), bid = ($('#obr') || {}).value; if (!bid) return toast('This card has no branch yet.'); const r = stamp(st, S.cust, bid, 100); toast(r.ok ? 'Stamp added' : r.why); draw(); }
+
+function draw() { const v = V[S.view] || V.home; $('#app').innerHTML = v(); }
+draw();
+
+</script>
+</body></html>
