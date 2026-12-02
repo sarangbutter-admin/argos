@@ -45,8 +45,10 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:24px 16px}
 .ticket{font-family:'Space Mono',ui-monospace,monospace;font-size:.82rem;background:#fff;border:1px dashed #b8ab9c;border-radius:10px;padding:10px 12px;margin:10px 0;text-align:center}.ticket p{margin:4px 0}
 .scanerr{min-height:20px;color:#b91c1c;font-weight:800;font-size:13px;margin:0}
 .cust{padding-bottom:96px}.cust .ly-cardw.full{margin:0 -16px 6px}.foot2{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
-
-/* ---- the card look and the customer page styles, copied from the Sarang shop ---- */
+.pts-big{font-family:var(--font-display,inherit);font-size:clamp(2.4rem,11vw,3.4rem);font-weight:800;line-height:1;margin:18px 0 6px;color:var(--card-fg,inherit)}.pts-big small{font-size:.9rem;font-weight:600;margin-left:6px;opacity:.75}
+.tbl{display:grid;gap:6px;margin:8px 0}.trow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.trow small{display:block;opacity:.7}.trow .on{color:#1b7a3a;font-weight:700;text-align:right}.trow .off{color:#9a3b1b;font-weight:700;text-align:right}
+@media (prefers-color-scheme:dark){.trow .on{color:#7fd69a}.trow .off{color:#f0a080}}
+.ticket ul{margin:6px 0 0 18px;padding:0;font-size:.85rem;opacity:.85}
 .lyc{--card-bg: #B73700; --card-fg: #FFF8E7; --card-accent: #F7E7CE; --card-accent-fg: #6E1F00; --card-muted: rgba(255, 248, 231, 0.16); --card-border: rgba(255, 248, 231, 0.35); --card-stamp-empty: rgba(255, 248, 231, 0.12); --card-stamp-ink: #FFF8E7; --card-stamp-ink-fg: #B73700; --card-shadow: 0 24px 50px -12px rgba(95, 28, 0, 0.38); --studio-bg: #F6F1E9; --studio-surface: #FFFFFF; --studio-ink: #231815; --studio-muted: #6E615B; --studio-border: #E5DDD2; --font-display: 'Fraunces', Georgia, serif; --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; --font-mono: 'Space Mono', monospace; --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1); --spring-flip: cubic-bezier(0.22, 1.25, 0.36, 1);}
 .lyc *{box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent;}
 .lyc{font-family: var(--font-sans); color: var(--studio-ink);}
@@ -247,7 +249,6 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:24px 16px}
 <main id="app" aria-live="polite"></main><div id="toast" role="status"></div>
 <footer>Built by Pendekar SarBut, Inc. All rights reserved © 2026</footer>
 <script>
-/* ---- the card, copied from the Sarang shop ---- */
 const LY_PALS=[
 {id:'terracotta-butter',name:'Terracotta & Buttercream',bg:'#B73700',fg:'#FFF8E7',accent:'#F7E7CE',accentFg:'#6E1F00',muted:'rgba(255, 248, 231, 0.16)',border:'rgba(255, 248, 231, 0.36)',stampEmpty:'rgba(255, 248, 231, 0.12)',stampInk:'#FFF8E7',stampInkFg:'#B73700',shadow:'0 24px 50px -12px rgba(105, 31, 0, 0.42)'},
 {id:'butter-terracotta',name:'Buttercream & Terracotta',bg:'#FFF8E7',fg:'#B73700',accent:'#B73700',accentFg:'#FFF8E7',muted:'rgba(183, 55, 0, 0.09)',border:'rgba(183, 55, 0, 0.30)',stampEmpty:'rgba(183, 55, 0, 0.07)',stampInk:'#B73700',stampInkFg:'#FFF8E7',shadow:'0 24px 50px -12px rgba(183, 55, 0, 0.22)'},
@@ -317,15 +318,19 @@ const types = st => [...FIXED, ...((st && st.customTypes) || []).map(t => [t, t]
 const typeName = (st, t) => (types(st).find(x => x[0] === t) || [t, t])[1];
 
 /* every card gets the full set of options (older demo cards are filled in with the defaults) */
-const DEF_EARN = { mode: 'order', perOrder: 1, perRp: 50000, perItem: 1, capOrder: 0, capDay: 0, minOrder: 0, byType: {} };
+const DEF_EARN = { mode: 'order', perOrder: 1, perRp: 50000, perItem: 1, unmatched: 1, capOrder: 0, capDay: 0, minOrder: 0, byType: {} };
 const DEF_MSGS = { progress: '{left} more stamps to {reward}.', expiry: 'Your reward {reward} ends in {days} days.', slip: 'Scan to collect your stamp. Valid for 24 hours.' };
 function norm(c) {
+  c.kind = c.kind === 'points' ? 'points' : 'stamps';
   c.earn = { ...DEF_EARN, ...(c.earn || {}), byType: { ...((c.earn || {}).byType || {}) } };
   c.msgs = { ...DEF_MSGS, ...(c.msgs || {}) };
   c.remind = { on: true, days: 3, ...(c.remind || {}) };
   c.tap = { stamp: 'bounce', card: 'tilt', ...(c.tap || {}) };
   c.steps = c.steps === 100 ? 100 : 25; c.scanLook = c.scanLook === 'studio' ? 'studio' : 'card'; c.lookOn = c.lookOn !== false;
-  c.rewards = (c.rewards || []).map(r => ({ type: 'item', min: 0, days: 30, ...r }));
+  c.products = Array.isArray(c.products) ? c.products : [];
+  c.appCode = ['auto', 'claim', 'off'].includes(c.appCode) ? c.appCode : 'auto';
+  c.claim = { hours: 48, auto: false, ...(c.claim || {}) };
+  c.rewards = (c.rewards || []).map(r => ({ type: 'item', min: 0, days: 30, cost: 100, ...r }));
   return c;
 }
 DB.stores.forEach(st => { (st.cards || []).forEach(norm); st.customTypes = st.customTypes || []; st.wa_send = st.wa_send || { mode: 'platform' }; (st.branches || []).forEach(b => { b.key = b.key || 'ar_demo_' + rid(16).toLowerCase(); b.url = b.url || ''; }); });
@@ -339,40 +344,80 @@ function cardCfg(c, wa) {
 }
 const memberCode = (wa, cardId) => { let h = 0; const t = wa + '|' + cardId; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; let o = ''; for (let i = 0; i < 6; i++) { o += ABC[h % ABC.length]; h = Math.floor(h / ABC.length) + i * 7919; } return 'SB-' + o; };
 
-/* how many stamps an order earns (in 1/100 stamp): the card's rule, or the rule of the branch type; minimum order, steps and caps */
+/* the order's lines ("2 Salt Bread", "1 Free Dip (reward)") */
+function parseLines(t) { return String(t || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => { const m = /^(\d+)\s*[x×]?\s*(.+)$/i.exec(x), q = m ? +m[1] : 1, n0 = (m ? m[2] : x).trim(), reward = /\(reward\)/i.test(n0); return { q, n: n0.replace(/\(reward\)/i, '').trim(), reward }; }); }
+const nkey = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+/* a product by its name or one of its other names (how GoFood / Grab / Shopee spell it) */
+const prodOf = (c, name) => c.products.find(p => nkey(p.name) === nkey(name) || String(p.alias || '').split(',').some(a => a.trim() && nkey(a) === nkey(name)));
+const isApp = b => !['web', 'pos'].includes(b.plat);
+const unitName = c => c.kind === 'points' ? 'points' : 'stamps';
+/* what an order earns (in 1/100): Sarang's rules. Per order, per amount (after discounts, the delivery fee does not count) or per item
+   (each product's own value; items not in the list earn the "other items" value; reward items earn nothing); the branch type can have
+   its own rule; minimum order; quarter steps (stamps) or whole points; max per order and per day. Every line says why. */
 function earn(c, st, b, order, wa) {
-  const t = c.earn.byType[b.plat], rule = t && t.follow === false ? { ...c.earn, ...t } : c.earn;
-  if (rule.minOrder > 0 && (+order.amount || 0) < rule.minOrder) return { u: 0, why: 'Below the minimum order of ' + rp(rule.minOrder) + '.' };
-  let x = rule.mode === 'amount' ? (+order.amount || 0) / Math.max(1, rule.perRp) : rule.mode === 'item' ? (+order.items || 0) * rule.perItem : rule.perOrder;
-  const step = c.steps === 100 ? 100 : 25; let u = Math.floor(x * 100 / step + 1e-9) * step;
-  if (rule.capOrder > 0) u = Math.min(u, Math.round(rule.capOrder * 100));
-  if (rule.capDay > 0 && wa) { const mc = (((st.members || {})[wa] || {})[c.id]) || { log: [] }, day = new Date().toDateString(); const used = (mc.log || []).filter(l => new Date(l.at).toDateString() === day).reduce((s, l) => s + l.u, 0); u = Math.max(0, Math.min(u, Math.round(rule.capDay * 100) - used)); if (!u) return { u: 0, why: 'The daily limit of ' + rule.capDay + ' stamps is reached.' }; }
-  return { u, why: u ? '' : 'This order earns no stamp.' };
+  const t = c.earn.byType[b.plat], rule = t && t.follow === false ? { ...c.earn, ...t } : c.earn, L = [], un = unitName(c);
+  const fmt = x => (Math.round(x * 100) / 100) + ' ' + un, sub = Math.max(0, +order.amount || 0), disc = Math.max(0, +order.discount || 0), net = Math.max(0, sub - disc);
+  if (t && t.follow === false) L.push(typeName(st, b.plat) + ' has its own rule');
+  if (rule.minOrder > 0 && net < rule.minOrder) return { u: 0, lines: L, why: 'Below the minimum order of ' + rp(rule.minOrder) + ' (after discounts; the delivery fee does not count).' };
+  let x = 0;
+  if (rule.mode === 'amount') { x = net / Math.max(1, rule.perRp); L.push(rp(net) + (disc ? ' (after ' + rp(disc) + ' discount)' : '') + ' ÷ ' + rp(rule.perRp) + ' = ' + fmt(x)); }
+  else if (rule.mode === 'item') {
+    const lines = order.lines && order.lines.length ? order.lines : [];
+    if (!lines.length) L.push('No items typed');
+    for (const it of lines) { if (it.reward) { L.push(it.q + ' × ' + it.n + ': reward item, earns nothing'); continue; } const pr = prodOf(c, it.n), v = pr ? +pr.v : +rule.unmatched; x += v * it.q; L.push(it.q + ' × ' + it.n + (pr ? '' : ' (not in your list)') + ' → ' + fmt(v * it.q)); }
+  } else { x = rule.perOrder; L.push('One order → ' + fmt(x)); }
+  const step = c.kind === 'points' ? 100 : (c.steps === 100 ? 100 : 25); let u = Math.floor(x * 100 / step + 1e-9) * step;
+  if (u !== Math.round(x * 100)) L.push('Rounded down to ' + fmt(u / 100));
+  if (rule.capOrder > 0 && u > rule.capOrder * 100) { u = Math.round(rule.capOrder * 100); L.push('Max ' + rule.capOrder + ' per order'); }
+  if (rule.capDay > 0 && wa) { const mc = (((st.members || {})[wa] || {})[c.id]) || { log: [] }, day = new Date().toDateString(); const used = (mc.log || []).filter(l => new Date(l.at).toDateString() === day).reduce((s0, l) => s0 + l.u, 0); const left = Math.max(0, Math.round(rule.capDay * 100) - used); if (u > left) { u = left; L.push('Max ' + rule.capDay + ' per day'); } if (!u) return { u: 0, lines: L, why: 'The daily limit of ' + rule.capDay + ' ' + un + ' is reached.' }; }
+  return { u, lines: L, why: u ? '' : 'This order earns nothing.' };
 }
-
 /* add stamps on the card of the branch; rewards are given when a stamp count is reached ("every N" repeats) */
-function stamp(st, wa, bid, order) {
-  const b = st.branches.find(x => x.id === bid), c = b && cardOfBranch(st, bid); if (!c) return { ok: false, why: 'This branch has no card yet.' };
-  const e = earn(c, st, b, order, wa); if (!e.u) return { ok: false, why: e.why };
-  st.members = st.members || {}; const m = st.members[wa] = st.members[wa] || {}; const mc = m[c.id] = m[c.id] || { u: 0, got: [], rewards: [], log: [] }; mc.log = mc.log || [];
-  const S0 = c.size * 100, before = mc.u, fresh = []; mc.u += e.u; mc.log.push({ at: Date.now(), u: e.u, branch: b.name, plat: b.plat });
-  for (let cy = Math.floor(before / S0); cy <= Math.floor(mc.u / S0); cy++) for (const { p, r } of lyPts(c)) {
+/* add to a member's card; stamp cards give their rewards when a count is reached ("every N" repeats); points just add to the balance */
+function addUnits(st, c, wa, u, branch, plat) {
+  st.members = st.members || {}; const m = st.members[wa] = st.members[wa] || {}; const mc = m[c.id] = m[c.id] || { u: 0, got: [], rewards: [], log: [], claims: [], spent: 0 }; mc.log = mc.log || []; mc.claims = mc.claims || [];
+  const before = mc.u, fresh = []; mc.u += u; mc.log.push({ at: Date.now(), u, branch, plat });
+  if (c.kind !== 'points') { const S0 = c.size * 100; for (let cy = Math.floor(before / S0); cy <= Math.floor(mc.u / S0); cy++) for (const { p, r } of lyPts(c)) {
     const key = cy + '_' + r.id + '_' + p, need = cy * S0 + p * 100; if (mc.got.includes(key) || mc.u < need) continue;
-    mc.got.push(key); const rw = { code: 'SBR-' + rid(6), name: r.name, icon: r.icon, type: r.type, vt: r.vt, val: r.val, min: r.min || 0, at: Date.now(), exp: Date.now() + (r.days || 30) * 864e5, used: false, expired: false }; mc.rewards.push(rw); fresh.push(rw);
-  }
+    mc.got.push(key); const rw = { code: 'SBR-' + rid(6), name: r.name, icon: r.icon, type: r.type, vt: r.vt, val: r.val, min: r.min || 0, pid: r.pid || '', at: Date.now(), exp: Date.now() + (r.days || 30) * 864e5, used: false, expired: false }; mc.rewards.push(rw); fresh.push(rw); } }
   DB.customers[wa] = DB.customers[wa] || { name: 'Guest', joined: [] };
   if (!DB.customers[wa].joined.includes(st.id)) DB.customers[wa].joined.push(st.id);
-  save(); return { ok: true, card: c, u: e.u, mc, fresh };
+  return { mc, fresh };
 }
+/* an order: website and till orders wait for the customer to claim them (unless the card adds them by itself); delivery-app orders with
+   the member code follow the card's choice (add / wait to claim / no stamp) and the customer's own "add automatically" switch */
+function stamp(st, wa, bid, order, direct) {
+  const b = st.branches.find(x => x.id === bid), c = b && cardOfBranch(st, bid); if (!c) return { ok: false, why: 'This branch has no card yet: no stamp, the ticket prints as usual.' };
+  const e = earn(c, st, b, order, wa); if (!e.u) return { ok: false, why: e.why, lines: e.lines, card: c };
+  const cu = DB.customers[wa] || {}, autoOff = cu.autoStamp === false;
+  let how = 'add';
+  if (isApp(b)) { if (c.appCode === 'off') return { ok: false, why: 'This card gives no stamp for delivery-app orders.', lines: e.lines, card: c }; if (c.appCode === 'claim' || autoOff) how = 'claim'; }
+  else if (!c.claim.auto && !direct) how = 'claim';
+  if (how === 'claim') { st.members = st.members || {}; const m = st.members[wa] = st.members[wa] || {}; const mc = m[c.id] = m[c.id] || { u: 0, got: [], rewards: [], log: [], claims: [], spent: 0 }; mc.claims = mc.claims || [];
+    mc.claims.push({ id: 'k' + rid(5).toLowerCase(), u: e.u, branch: b.name, plat: b.plat, at: Date.now(), exp: Date.now() + c.claim.hours * 3600e3 });
+    DB.customers[wa] = DB.customers[wa] || { name: 'Guest', joined: [] }; if (!DB.customers[wa].joined.includes(st.id)) DB.customers[wa].joined.push(st.id);
+    save(); return { ok: true, card: c, u: e.u, mc, fresh: [], claim: true, lines: e.lines, hours: c.claim.hours }; }
+  const r = addUnits(st, c, wa, e.u, b.name, b.plat); save(); return { ok: true, card: c, u: e.u, mc: r.mc, fresh: r.fresh, claim: false, lines: e.lines };
+}
+function claimIt(stId, cid, kid) { const st = storeById(stId), c = st && st.cards.find(x => x.id === cid), mc = c && st.members[S.cust] && st.members[S.cust][cid]; if (!mc) return; const k = (mc.claims || []).find(x => x.id === kid);
+  if (!k || k.exp < Date.now()) { mc.claims = (mc.claims || []).filter(x => x.id !== kid); save(); draw(); return toast('This stamp is no longer waiting (the time ran out).'); }
+  mc.claims = mc.claims.filter(x => x.id !== kid); const r = addUnits(st, c, S.cust, k.u, k.branch, k.plat); save(); draw(); toast('+' + lyFmtS(k.u) + ' ' + unitName(c) + ' on ' + c.name + (r.fresh.length ? ' · reward unlocked!' : '')); }
+function redeem(stId, cid, rid0) { const st = storeById(stId), c = st.cards.find(x => x.id === cid), r = c.rewards.find(x => x.id === rid0), mc = st.members[S.cust][cid], bal = mc.u - (mc.spent || 0);
+  if (!r || bal < r.cost * 100) return toast('Not enough points.'); if (!confirm('Use ' + r.cost + ' points for ' + r.name + '?')) return;
+  mc.spent = (mc.spent || 0) + r.cost * 100; mc.rewards.push({ code: 'SBR-' + rid(6), name: r.name, icon: r.icon, type: r.type, vt: r.vt, val: r.val, min: r.min || 0, at: Date.now(), exp: Date.now() + (r.days || 30) * 864e5, used: false, expired: false }); save(); draw(); toast(r.name + ' is yours: its code is in the list.'); }
 /* what the kitchen ticket would print (the card's own messages) */
 function ticketLines(c, mc) {
-  const fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (_, k) => v[k] == null ? '' : v[k]);
-  const pos = mc.u % (c.size * 100), nx = lyPts(c).find(x => x.p * 100 > pos), L = [];
-  if (nx) L.push(fill(c.msgs.progress, { left: lyFmtS(nx.p * 100 - pos), reward: nx.r.name, app: c.name }));
+  const fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (_, k) => v[k] == null ? '' : v[k]), L = [];
+  if (c.kind === 'points') { const bal = (mc.u - (mc.spent || 0)) / 100, nx = c.rewards.filter(r => r.cost * 1 > bal).sort((a, b) => a.cost - b.cost)[0]; L.push('Balance: ' + bal + ' points' + (nx ? ' · ' + (nx.cost - bal) + ' more for ' + nx.name : '')); }
+  else { const pos = mc.u % (c.size * 100), nx = lyPts(c).find(x => x.p * 100 > pos); if (nx) L.push(fill(c.msgs.progress, { left: lyFmtS(nx.p * 100 - pos), reward: nx.r.name, app: c.name })); }
   if (c.remind.on) { const soon = mc.rewards.filter(r => !r.used && r.exp - Date.now() <= c.remind.days * 864e5).sort((a, b) => a.exp - b.exp)[0]; if (soon) L.push(fill(c.msgs.expiry, { reward: soon.name, days: Math.max(1, Math.ceil((soon.exp - Date.now()) / 864e5)), app: c.name })); }
   return L;
 }
-
+/* a points card: the same styles and colours, with the balance instead of the stamp grid */
+function pointsCard(c, wa, bal, code) {
+  const cfg = cardCfg(c, wa), st0 = LY_STYLES.find(s => s.id === cfg.style) || LY_STYLES[0], pal = lyPal(cfg.style, cfg), nx = c.rewards.filter(r => r.cost > bal).sort((a, b) => a.cost - b.cost)[0];
+  return `<article class="card-unit ${st0.cssClass}" style="${lyVars(pal)}"><div class="flip-scene"><div class="flip-card-inner"><div class="card-face card-face-front"><div class="card-inner-frame"><div class="card-header"><div><div class="card-eyebrow">${st0.eyebrow}</div><div class="card-brand">${esc(c.name.toUpperCase())}</div></div><div class="card-header-right"><span class="stamp-count-pill">${bal} PTS</span></div></div><div class="pts-big">${bal.toLocaleString('id-ID')}<small>points</small></div><div class="ly-next">${nx ? (nx.cost - bal) + ' more → ' + esc(nx.icon + ' ' + nx.name) : (c.rewards.length ? 'You can use a reward now!' : '')}</div><div class="card-footer"><span>POINTS CARD</span>${code ? `<button type="button" class="ly-mcode" onclick="event.stopPropagation();lyCopy('${esc(code)}')">#${esc(code)}<small>tap to copy</small></button>` : ''}</div></div></div></div></div></article>`;
+}
 /* ---------- small UI helpers ---------- */
 let TT = 0;
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(TT); TT = setTimeout(() => e.classList.remove('on'), 2400); }
@@ -388,7 +433,7 @@ const back = (to, label = 'Back') => `<button type="button" class="back" onclick
 const demoNote = '<p class="demo">Demo: everything is kept in this browser only. No real logins, WhatsApp codes or API keys.</p>';
 const fmtLeft = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return (s >= 86400 ? Math.floor(s / 86400) + 'd ' : '') + [Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60].map(x => String(x).padStart(2, '0')).join(':'); };
 setInterval(() => document.querySelectorAll('[data-exp]').forEach(e => { e.textContent = fmtLeft(+e.dataset.exp - Date.now()); }), 1000);
-function cardBox(c, opts = {}) { LYP = cardCfg(c, opts.wa); return `<div class="lyc cardbox">${lyCardHtml({ pos: opts.pos || 0, code: opts.code || '', name: opts.name || '', rewards: opts.rewards || [], cfg: LYP }, { preview: !!opts.preview })}</div>`; }
+function cardBox(c, opts = {}) { if (c.kind === 'points') return `<div class="lyc cardbox">${pointsCard(c, opts.wa, opts.bal || 1250, opts.code || '')}</div>`; LYP = cardCfg(c, opts.wa); return `<div class="lyc cardbox">${lyCardHtml({ pos: opts.pos || 0, code: opts.code || '', name: opts.name || '', rewards: opts.rewards || [], cfg: LYP }, { preview: !!opts.preview })}</div>`; }
 
 /* ---------- views ---------- */
 const V = {};
@@ -430,15 +475,18 @@ V.store = () => { const st = myStore(); if (S.role !== 'store' || !st) return V.
   const br = st.branches.map(b => S.editB === b.id
     ? `<div class="row col"><input class="in" id="ebn" value="${esc(b.name)}" maxlength="40" aria-label="Branch name">${tsel(b.plat, 'id="ebp" onchange="otherType(this)" aria-label="Type"')}<input class="in" id="ebu" value="${esc(b.url)}" placeholder="Web address (optional), e.g. https://kukusan.id" aria-label="Web address"><div class="acts"><button class="bt s" onclick="saveBranch('${b.id}')">Save</button><button class="bt s g" onclick="go('store',{editB:''})">Cancel</button></div></div>`
     : `<div class="row"><div><b>${esc(b.name)}</b><small>${esc(typeName(st, b.plat))}${b.url ? ' · ' + esc(b.url) : ''} · card: ${esc((cardOfBranch(st, b.id) || {}).name || 'none yet')}<br>key <code>${esc(b.key)}</code></small></div><div class="acts"><button class="bt s g" onclick="go('store',{editB:'${b.id}'})">Edit</button><button class="bt s g" onclick="delBranch('${b.id}')">Remove</button></div></div>`).join('') || '<p class="muted">Add your branches: websites, GoFood, GrabFood, ShopeeFood, till, or your own type.</p>';
-  const cards = st.cards.map(c => `<div class="cardrow">${cardBox(c, { preview: true })}<div class="cardmeta"><b>${esc(c.icon)} ${esc(c.name)}</b><small>${c.size} stamps · ${c.rewards.length} rewards · ${c.apply === 'all' ? 'all branches' : (c.apply.length + ' branch' + (c.apply.length === 1 ? '' : 'es'))} · ${c.earn.mode === 'amount' ? '1 stamp per ' + rp(c.earn.perRp) : c.earn.mode === 'item' ? c.earn.perItem + ' per item' : c.earn.perOrder + ' per order'}</small><div class="acts"><button class="bt s" onclick="editCard('${c.id}')">Edit</button><button class="bt s g" onclick="delCard('${c.id}')">Delete</button></div></div></div>`).join('') || '<p class="muted">No card yet. Make your first card.</p>';
+  const cards = st.cards.map(c => `<div class="cardrow">${cardBox(c, { preview: true })}<div class="cardmeta"><b>${esc(c.icon)} ${esc(c.name)}</b><small>${c.kind === 'points' ? 'Points card' : c.size + ' stamps'} · ${c.rewards.length} rewards · ${c.apply === 'all' ? 'all branches' : (c.apply.length + ' branch' + (c.apply.length === 1 ? '' : 'es'))} · ${c.earn.mode === 'amount' ? '1 stamp per ' + rp(c.earn.perRp) : c.earn.mode === 'item' ? (c.products.length + ' products priced') : c.earn.perOrder + ' per order'}</small><div class="acts"><button class="bt s" onclick="editCard('${c.id}')">Edit</button><button class="bt s g" onclick="delCard('${c.id}')">Delete</button></div></div></div>`).join('') || '<p class="muted">No card yet. Make your first card.</p>';
   const mem = Object.entries(st.members || {}).map(([wa, m]) => `<div class="row"><div><b>${esc((DB.customers[wa] || {}).name || 'Guest')}</b><small>${esc(wa)} · ${st.cards.filter(c => m[c.id]).map(c => esc(c.name) + ' ' + lyFmtS(m[c.id].u % (c.size * 100)) + '/' + c.size).join(' · ')}</small></div></div>`).join('') || '<p class="muted">No members yet.</p>';
   const ws = st.wa_send || { mode: 'platform' };
   const brOpts = st.branches.map(b => [b.id, b.name]);
   return head + `<h3>Branches</h3>${br}<div class="inl"><input class="in" id="bn" placeholder="Branch name, e.g. Kukusan Website" maxlength="40">${tsel('web', 'id="bp" onchange="otherType(this)" aria-label="Type"')}<input class="in" id="bu" placeholder="Web address (optional)"><button class="bt s" onclick="addBranch()">Add</button></div>
   <h3>Cards</h3>${cards}<button class="bt" onclick="editCard('')">＋ New card</button>
   <h3>Give a stamp (demo)</h3><p class="muted">In the real platform this comes from your website, till or kitchen display through the branch's key. Here you type the order.</p>
-  <div class="inl"><input class="in" id="gwa" placeholder="Customer WhatsApp" inputmode="tel">${sel(brOpts, '', 'id="gbr" aria-label="Branch"')}</div><div class="inl"><input class="in" id="gam" type="number" min="0" placeholder="Order amount (Rp)"><input class="in" id="git" type="number" min="0" placeholder="Items"></div>
+  <div class="inl"><input class="in" id="gwa" placeholder="Customer WhatsApp" inputmode="tel">${sel(brOpts, '', 'id="gbr" aria-label="Branch"')}</div><textarea class="in" id="git" rows="3" placeholder="Items, one per line: 2 Salt Bread&#10;1 Latte&#10;1 Free Dip (reward)" aria-label="Items"></textarea><div class="inl"><input class="in" id="gam" type="number" min="0" placeholder="Subtotal (Rp)" aria-label="Subtotal"><input class="in" id="gdi" type="number" min="0" placeholder="Discount (Rp)" aria-label="Discount"><input class="in" id="gfe" type="number" min="0" placeholder="Delivery fee (not counted)" aria-label="Delivery fee"></div>
   <div class="acts"><button class="bt s" onclick="giveStamp()">Give the stamp</button><button class="bt s g" onclick="makeSlip()">Make a QR slip instead</button></div><div id="tkt">${S.tkt || ''}</div>
+  <h3>Connections</h3><p class="muted">Which branch stamps which card. A website, till or kitchen display (Rhea) connects with its branch key; Rhea asks this list with its key (ping) and shows it on its Stores screen.</p>
+  <div class="tbl">${st.branches.map(b => { const c = cardOfBranch(st, b.id); return `<div class="trow"><span><b>${esc(b.name)}</b><small>${esc(typeName(st, b.plat))}${b.from ? ' · synced from ' + esc(b.from) : ''}</small></span><span class="${c ? 'on' : 'off'}">${c ? 'ON · ' + esc(c.name) : 'OFF · no card'}</span></div>`; }).join('') || '<p class="muted">No branches yet.</p>'}</div>
+  <details class="demo-box"><summary>Demo: pretend a kitchen display (Rhea) syncs its stores</summary><p class="muted">One store per line: name | type (gofood, grab, shopee, web, pos or your own). New ones are added as branches with no card (OFF) until you attach a card.</p><textarea class="in" id="kds" rows="3" placeholder="Sarang GoFood | gofood&#10;Sarang GrabFood | grab"></textarea><button class="bt s" onclick="kdsSync()">Sync</button></details>
   <h3>Members</h3>${mem}
   <h3>Login codes on WhatsApp</h3><p class="muted">How your customers get their 6-digit login code.</p>
   <label class="ck"><input type="radio" name="wsm" ${ws.mode === 'platform' ? 'checked' : ''} onchange="setWs('platform')"> The ${APP} number (ready, nothing to set up)</label>
@@ -448,6 +496,7 @@ V.store = () => { const st = myStore(); if (S.role !== 'store' || !st) return V.
   ${ws.mode === 'api' ? `<div class="inl"><input class="in" id="wsp" placeholder="Phone number id" value="${esc(ws.phoneId || '')}"><input class="in" id="wst" type="password" placeholder="${ws.last4 ? 'Saved (…' + esc(ws.last4) + '). Type to replace' : 'Access token'}"><button class="bt s" onclick="saveApi()">Save</button></div><p class="muted">The token is saved once and never shown again (only its last 4 characters).</p>` : ''}
   <div class="inl"><input class="in" id="wtest" placeholder="Send a test code to…" inputmode="tel"><button class="bt s g" onclick="testWa()">Send test</button></div>
   ${demoNote}`; };
+function kdsSync() { const st = myStore(); let n = 0; for (const line of String($('#kds').value || '').split('\n')) { const [nm, ty] = line.split('|').map(x => (x || '').trim()); if (!nm) continue; if (st.branches.some(b => nkey(b.name) === nkey(nm))) continue; const plat = ty || 'web'; if (!types(st).some(t => t[0] === plat)) st.customTypes.push(plat); st.branches.push({ id: 'b' + rid(5).toLowerCase(), name: nm, plat, url: '', key: 'ar_demo_' + rid(16).toLowerCase(), from: 'Rhea KDS' }); n++; } save(); draw(); toast(n ? n + ' store(s) synced from the kitchen display (OFF until a card covers them)' : 'Nothing new to sync'); }
 function otherType(selEl) { if (selEl.value !== '__other') return; const st = myStore(), t = (prompt('Name of the new type (for example Tokopedia, Own app, WhatsApp orders)') || '').trim().slice(0, 30);
   if (!t) { selEl.value = 'web'; return; } if (!st.customTypes.includes(t) && !FIXED.some(f => f[1].toLowerCase() === t.toLowerCase())) st.customTypes.push(t); save();
   const o = document.createElement('option'); o.value = t; o.textContent = t; selEl.insertBefore(o, selEl.lastElementChild); selEl.value = t; }
@@ -456,13 +505,18 @@ function addBranch() { const st = myStore(), n = $('#bn').value.trim(), p = $('#
 function saveBranch(id) { const st = myStore(), b = st.branches.find(x => x.id === id); const n = $('#ebn').value.trim(), p = $('#ebp').value; if (!n) return toast('Type the branch name.'); if (p === '__other') return toast('Pick or type the branch type.'); b.name = n; b.plat = p; b.url = $('#ebu').value.trim(); save(); go('store', { editB: '' }); }
 function delBranch(id) { const st = myStore(); if (!confirm('Remove this branch? Members keep their stamps.')) return; st.branches = st.branches.filter(b => b.id !== id); st.cards.forEach(c => { if (Array.isArray(c.apply)) c.apply = c.apply.filter(x => x !== id); }); save(); draw(); }
 function delCard(id) { const st = myStore(); if (!confirm('Delete this card? Members keep their history in the demo.')) return; st.cards = st.cards.filter(c => c.id !== id); save(); draw(); }
-function orderIn() { return { wa: nwa($('#gwa').value), bid: $('#gbr') && $('#gbr').value, amount: +($('#gam').value || 0), items: +($('#git').value || 0) }; }
+/* keep what was typed in the order form after the page redraws */
+const GF = ['gwa', 'gbr', 'git', 'gam', 'gdi', 'gfe'];
+function redrawKeep() { const v = GF.map(id => $('#' + id) ? $('#' + id).value : ''); draw(); GF.forEach((id, i) => { const e = $('#' + id); if (e && v[i]) e.value = v[i]; }); }
+function orderIn() { return { wa: nwa($('#gwa').value), bid: $('#gbr') && $('#gbr').value, amount: +($('#gam').value || 0), discount: +($('#gdi').value || 0), fee: +($('#gfe').value || 0), lines: parseLines($('#git').value) }; }
 function giveStamp() { const st = myStore(), o = orderIn(); if (o.wa.length < 9) return toast('Type the customer\'s WhatsApp number.'); if (!o.bid) return toast('Add a branch first.');
-  const r = stamp(st, o.wa, o.bid, o); if (!r.ok) return toast(r.why);
-  S.tkt = `<div class="ticket"><b>The ticket would print:</b>${r.fresh.map(x => `<p><b>YEY ${esc((DB.customers[o.wa] || {}).name || 'Guest')}, you got ${esc(x.name)} ${esc(x.icon)}</b></p>`).join('')}<p>+${lyFmtS(r.u)} stamp on ${esc(r.card.name)}</p>${ticketLines(r.card, r.mc).map(l => `<p>${esc(l)}</p>`).join('')}</div>`; draw(); toast('Stamp added on ' + r.card.name); }
+  const r = stamp(st, o.wa, o.bid, o), why = (r.lines || []).map(l => `<li>${esc(l)}</li>`).join('');
+  if (!r.ok) { S.tkt = `<div class="ticket"><b>No ${r.card ? unitName(r.card) : 'stamp'}:</b><p>${esc(r.why)}</p>${why ? `<ul>${why}</ul>` : ''}</div>`; redrawKeep(); return toast(r.why); }
+  const un = unitName(r.card);
+  S.tkt = `<div class="ticket"><b>The ticket would print:</b>${r.fresh.map(x => `<p><b>YEY ${esc((DB.customers[o.wa] || {}).name || 'Guest')}, you got ${esc(x.name)} ${esc(x.icon)}</b></p>`).join('')}<p>${r.claim ? `+${lyFmtS(r.u)} ${un} waiting for the customer to claim (${r.hours} hours)` : `+${lyFmtS(r.u)} ${un} on ${esc(r.card.name)}`}</p>${r.claim ? '' : ticketLines(r.card, r.mc).map(l => `<p>${esc(l)}</p>`).join('')}<ul>${why}</ul></div>`; redrawKeep(); toast(r.claim ? 'Waiting for the customer to claim' : 'Added on ' + r.card.name); }
 function makeSlip() { const st = myStore(), o = orderIn(); if (!o.bid) return toast('Add a branch first.'); const b = st.branches.find(x => x.id === o.bid), c = cardOfBranch(st, o.bid); if (!c) return toast('This branch has no card yet.');
-  const e = earn(c, st, b, o, ''); if (!e.u) return toast(e.why); const code = rid(4) + '-' + rid(4); DB.slips[code] = { store: st.id, bid: o.bid, amount: o.amount, items: o.items, exp: Date.now() + 864e5, used: '' }; save();
-  S.tkt = `<div class="ticket"><b>The ticket would print (bottom):</b><div class="fakeqr small" aria-hidden="true"></div><p>${esc(c.msgs.slip)}</p><p><b>${code}</b> (the customer types it in Scan QR)</p></div>`; draw(); }
+  const e = earn(c, st, b, o, ''); if (!e.u) return toast(e.why); const code = rid(4) + '-' + rid(4); DB.slips[code] = { store: st.id, bid: o.bid, amount: o.amount, discount: o.discount, lines: o.lines, exp: Date.now() + 864e5, used: '' }; save();
+  S.tkt = `<div class="ticket"><b>The ticket would print (bottom):</b><div class="fakeqr small" aria-hidden="true"></div><p>${esc(c.msgs.slip)}</p><p><b>${code}</b> (the customer types it in Scan QR)</p><ul>${e.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>`; redrawKeep(); }
 function setWs(mode, extra) { const st = myStore(); st.wa_send = { ...(st.wa_send || {}), mode, ...(extra || {}) }; save(); draw(); }
 function linkOwn() { const n = nwa(($('#wsn') || {}).value); if (n.length < 9) return toast('Type the number you linked.'); setWs('own', { linked: true, number: n }); toast('Linked (demo)'); }
 function saveApi() { const st = myStore(), id = ($('#wsp').value || '').trim(), t = ($('#wst').value || '').trim(); if (!id) return toast('Type the phone number id.'); st.wa_send = { ...st.wa_send, mode: 'api', phoneId: id, ...(t ? { last4: t.slice(-4) } : {}) }; save(); draw(); toast('Saved (demo)'); }
@@ -478,14 +532,14 @@ const setv = (path, v) => { const k = path.split('.'); let o = ED; for (let i = 
 function rewardRow(r, i) {
   const pos = r.every ? 'every' : 'at';
   return `<div class="rw"><div class="inl"><input class="in w3" maxlength="4" value="${esc(r.icon)}" aria-label="Icon" onchange="ED.rewards[${i}].icon=this.value;draw()"><input class="in" maxlength="40" value="${esc(r.name)}" aria-label="Reward name" onchange="ED.rewards[${i}].name=this.value;draw()"><button class="bt s g" aria-label="Remove reward" onclick="ED.rewards.splice(${i},1);draw()">✕</button></div>
-  <div class="inl">${sel(RTYPES, r.type, `aria-label="Type" onchange="ED.rewards[${i}].type=this.value;draw()"`)}${sel([['at', 'At'], ['every', 'Every']], pos, `aria-label="At or every" onchange="rwPos(${i},this.value)"`)}<input class="in w4" type="number" min="1" max="${ED.size}" value="${r.every || r.at}" aria-label="Stamps" onchange="rwN(${i},this.value)"><span class="muted">stamps</span></div>
+  <div class="inl">${sel(RTYPES, r.type, `aria-label="Type" onchange="ED.rewards[${i}].type=this.value;draw()"`)}${ED.kind === 'points' ? `<label class="mini">Costs <input class="in w5" type="number" min="1" value="${r.cost || 100}" aria-label="Points it costs" onchange="ED.rewards[${i}].cost=Math.max(1,Math.round(+this.value||1));draw()"> points</label>` : `${sel([['at', 'At'], ['every', 'Every']], pos, `aria-label="At or every" onchange="rwPos(${i},this.value)"`)}<input class="in w4" type="number" min="1" max="${ED.size}" value="${r.every || r.at}" aria-label="Stamps" onchange="rwN(${i},this.value)"><span class="muted">stamps</span>`}</div>
   ${r.type === 'discount' ? `<div class="inl">${sel([['pct', '% off'], ['amt', 'Rp off']], r.vt || 'pct', `aria-label="Discount kind" onchange="ED.rewards[${i}].vt=this.value;draw()"`)}<input class="in w5" type="number" min="1" value="${r.val || 10}" aria-label="Discount value" onchange="ED.rewards[${i}].val=Math.max(1,+this.value||1);draw()"></div>` : ''}
   <div class="inl"><label class="mini">Minimum purchase <input class="in w5" type="number" min="0" value="${r.min || 0}" onchange="ED.rewards[${i}].min=Math.max(0,+this.value||0)"></label><label class="mini">Valid days <input class="in w4" type="number" min="1" max="365" value="${r.days || 30}" onchange="ED.rewards[${i}].days=Math.max(1,Math.min(365,Math.round(+this.value||30)))"></label></div>
   ${SHOP_ONLY(r.type) ? '<small class="muted">Works in the store\'s own website or till only (not on GoFood / GrabFood / ShopeeFood).</small>' : ''}</div>`;
 }
 function rwPos(i, v) { const r = ED.rewards[i]; if (v === 'every') { r.every = r.at || 5; delete r.at; } else { r.at = r.every || 5; delete r.every; } draw(); }
 function rwN(i, v) { const r = ED.rewards[i], n = Math.max(1, Math.min(ED.size, Math.round(+v || 1))); if (r.every) r.every = n; else r.at = n; draw(); }
-const ruleFields = (pre, r) => `${sel([['order', 'Per order'], ['amount', 'Per amount'], ['item', 'Per item']], r.mode, `aria-label="How stamps are earned" onchange="setv('${pre}.mode',this.value)"`)}${r.mode === 'amount' ? `<label class="mini">Rp per stamp <input class="in w5" type="number" min="1000" step="1000" value="${r.perRp}" onchange="num('${pre}.perRp',this.value,1000,1e8)"></label>` : r.mode === 'item' ? `<label class="mini">Stamps per item <input class="in w4" type="number" min="0.25" step="0.25" value="${r.perItem}" onchange="num('${pre}.perItem',this.value,0.25,20,1)"></label>` : `<label class="mini">Stamps per order <input class="in w4" type="number" min="0.25" step="0.25" value="${r.perOrder}" onchange="num('${pre}.perOrder',this.value,0.25,20,1)"></label>`}`;
+const ruleFields = (pre, r) => `${sel([['order', 'Per order'], ['amount', 'Per amount'], ['item', 'Per item']], r.mode, `aria-label="How stamps are earned" onchange="setv('${pre}.mode',this.value)"`)}${r.mode === 'amount' ? `<label class="mini">Rp per stamp <input class="in w5" type="number" min="1000" step="1000" value="${r.perRp}" onchange="num('${pre}.perRp',this.value,1000,1e8)"></label>` : r.mode === 'item' ? `<label class="mini">Items not in your list <input class="in w4" type="number" min="0" step="0.25" value="${r.unmatched}" onchange="num('${pre}.unmatched',this.value,0,100,1)"></label>` : `<label class="mini">Stamps per order <input class="in w4" type="number" min="0.25" step="0.25" value="${r.perOrder}" onchange="num('${pre}.perOrder',this.value,0.25,20,1)"></label>`}`;
 V.card = () => { const st = myStore(); if (!st || !ED) return V.store();
   const used = new Set(st.cards.filter(c => c.id !== ED.id).flatMap(c => c.apply === 'all' ? st.branches.map(b => b.id) : c.apply));
   const allTaken = st.cards.some(c => c.id !== ED.id && c.apply === 'all');
@@ -495,10 +549,18 @@ V.card = () => { const st = myStore(); if (!st || !ED) return V.store();
   <span class="lb">Style</span><div class="chips">${LY_STYLES.map(s => `<button type="button" class="chip ${ED.style === s.id ? 'on' : ''}" onclick="ED.style='${s.id}';draw()">${esc(s.id.charAt(0).toUpperCase() + s.id.slice(1))}</button>`).join('')}</div>
   <span class="lb">Colours</span><div class="chips">${LY_PALS.map(p => `<button type="button" class="sw ${ED.pal === p.id ? 'on' : ''}" title="${esc(p.name)}" aria-label="${esc(p.name)}" onclick="ED.pal='${p.id}';draw()"><i style="background:${p.bg}"></i><i style="background:${p.accent}"></i></button>`).join('')}</div>
   <label class="ck"><input type="checkbox" ${ED.lookOn ? 'checked' : ''} onchange="ED.lookOn=this.checked"> Customers may change the style and colours of their card</label>
-  ${field('cs', 'Stamps on one card (4 to 20)', `type="number" min="4" max="20" value="${ED.size}" onchange="ED.size=Math.max(4,Math.min(20,Math.round(+this.value||10)));ED.rewards.forEach(r=>{if(r.at)r.at=Math.min(r.at,ED.size);if(r.every)r.every=Math.min(r.every,ED.size)});draw()"`)}
-  <label class="ck"><input type="checkbox" ${ED.steps === 25 ? 'checked' : ''} onchange="ED.steps=this.checked?25:100;draw()"> Quarter stamps (fill in steps of 25%)</label>
+  <span class="lb">Card type</span><div class="chips"><button type="button" class="chip ${ED.kind !== 'points' ? 'on' : ''}" onclick="ED.kind='stamps';draw()">Stamp card</button><button type="button" class="chip ${ED.kind === 'points' ? 'on' : ''}" onclick="ED.kind='points';draw()">Points balance</button></div><small class="muted">${ED.kind === 'points' ? 'Customers collect points and spend them on the rewards below (each reward has a cost).' : 'Customers fill a card; rewards unlock at a stamp count.'}</small>
+  ${ED.kind === 'points' ? '' : `${field('cs', 'Stamps on one card (4 to 20)', `type="number" min="4" max="20" value="${ED.size}" onchange="ED.size=Math.max(4,Math.min(20,Math.round(+this.value||10)));ED.rewards.forEach(r=>{if(r.at)r.at=Math.min(r.at,ED.size);if(r.every)r.every=Math.min(r.every,ED.size)});draw()"`)}
+  <label class="ck"><input type="checkbox" ${ED.steps === 25 ? 'checked' : ''} onchange="ED.steps=this.checked?25:100;draw()"> Quarter stamps (fill in steps of 25%)</label>`}
   <h3>Rewards</h3>${ED.rewards.map(rewardRow).join('')}${ED.rewards.length < 8 ? `<button class="bt s g" onclick="ED.rewards.push({id:'r'+rid(4).toLowerCase(),at:ED.size,name:'New reward',icon:'🎁',type:'item',min:0,days:30});draw()">＋ Reward</button>` : ''}
-  <h3>How stamps are earned</h3><div class="inl">${ruleFields('earn', ED.earn)}</div>
+  <h3>How ${ED.kind === 'points' ? 'points' : 'stamps'} are earned</h3><div class="inl">${ruleFields('earn', ED.earn)}</div>
+  <small class="muted">Per amount counts the order after discounts; the delivery fee never counts. Reward items (free with a code) earn nothing.</small>
+  <span class="lb">Products and their values</span><small class="muted">Used by "Per item". Other names: how GoFood / GrabFood / ShopeeFood spell it, separated by commas.</small>
+  ${ED.products.map((x, i) => `<div class="inl"><input class="in" maxlength="40" value="${esc(x.name)}" placeholder="Product" aria-label="Product" onchange="ED.products[${i}].name=this.value"><input class="in w4" type="number" min="0" step="0.25" value="${x.v}" aria-label="Value" onchange="ED.products[${i}].v=Math.max(0,Math.min(100,+this.value||0))"><input class="in" maxlength="120" value="${esc(x.alias || '')}" placeholder="Other names" aria-label="Other names" onchange="ED.products[${i}].alias=this.value"><button class="bt s g" aria-label="Remove product" onclick="ED.products.splice(${i},1);draw()">✕</button></div>`).join('')}${ED.products.length < 60 ? `<button class="bt s g" onclick="ED.products.push({id:'p'+rid(4).toLowerCase(),name:'',v:1,alias:''});draw()">＋ Product</button>` : ''}
+  <h3>Delivery apps and claiming</h3>
+  <label class="mini">An order from GoFood / GrabFood / ShopeeFood with the member code ${sel([['auto', 'Adds the stamps by itself'], ['claim', 'Waits for the customer to claim'], ['off', 'Gives no stamp']], ED.appCode, `onchange="ED.appCode=this.value"`)}</label>
+  <label class="ck"><input type="checkbox" ${ED.claim.auto ? 'checked' : ''} onchange="ED.claim.auto=this.checked"> Website and till orders add the stamps by themselves (off: the customer taps Claim)</label>
+  <div class="inl"><label class="mini">Time to claim (hours) <input class="in w4" type="number" min="1" max="720" value="${ED.claim.hours}" onchange="num('claim.hours',this.value,1,720)"></label></div><small class="muted">Customers can also switch off "add delivery-app stamps automatically" in their settings; then those wait for Claim too.</small>
   <div class="inl"><label class="mini">Minimum order (Rp) <input class="in w5" type="number" min="0" step="1000" value="${ED.earn.minOrder}" onchange="num('earn.minOrder',this.value,0,1e8)"></label><label class="mini">Max per order <input class="in w4" type="number" min="0" value="${ED.earn.capOrder}" onchange="num('earn.capOrder',this.value,0,100,1)"></label><label class="mini">Max per day <input class="in w4" type="number" min="0" value="${ED.earn.capDay}" onchange="num('earn.capDay',this.value,0,100,1)"></label></div><small class="muted">0 = no limit.</small>
   ${myTypes.length ? `<span class="lb">Per branch type</span>${myTypes.map(t => { const r = { ...ED.earn, ...(ED.earn.byType[t] || {}) }, own = ED.earn.byType[t] && ED.earn.byType[t].follow === false; return `<div class="rw"><label class="ck"><input type="checkbox" ${own ? 'checked' : ''} onchange="tglType('${esc(t)}',this.checked)"> ${esc(typeName(st, t))}: its own rule</label>${own ? `<div class="inl">${ruleFields('earn.byType.' + t, r)}</div>` : ''}</div>`; }).join('')}` : ''}
   <h3>Messages on the ticket</h3><small class="muted">Use {left} {reward} {days} {app}.</small>
@@ -510,10 +572,10 @@ V.card = () => { const st = myStore(); if (!st || !ED) return V.store();
   <label class="ck"><input type="radio" name="ap" ${ED.apply !== 'all' ? 'checked' : ''} onchange="ED.apply=[];draw()"> Chosen branches</label>
   ${ED.apply !== 'all' ? (st.branches.map(b => `<label class="ck sub"><input type="checkbox" ${ED.apply.includes(b.id) ? 'checked' : ''} ${used.has(b.id) || allTaken ? 'disabled' : ''} onchange="tglBr('${b.id}',this.checked)"> ${esc(b.name)} <small>${esc(typeName(st, b.plat))}${used.has(b.id) || allTaken ? ' · used by another card' : ''}</small></label>`).join('') || '<p class="muted">Add branches on the store page first.</p>') : ''}
   <button class="bt" onclick="saveCard()">Save card</button></div><div id="prev">${cardBox(ED, { preview: true })}</div></div>`; };
-function tglType(t, own) { ED.earn.byType[t] = own ? { follow: false, mode: ED.earn.mode, perOrder: ED.earn.perOrder, perRp: ED.earn.perRp, perItem: ED.earn.perItem } : undefined; if (!own) delete ED.earn.byType[t]; draw(); }
+function tglType(t, own) { ED.earn.byType[t] = own ? { follow: false, mode: ED.earn.mode, perOrder: ED.earn.perOrder, perRp: ED.earn.perRp, unmatched: ED.earn.unmatched } : undefined; if (!own) delete ED.earn.byType[t]; draw(); }
 function prev() { const e = $('#prev'); if (e) e.innerHTML = cardBox(ED, { preview: true }); }
 function tglBr(id, on) { if (!Array.isArray(ED.apply)) ED.apply = []; ED.apply = on ? [...new Set([...ED.apply, id])] : ED.apply.filter(x => x !== id); }
-function saveCard() { const st = myStore(); ED.name = (ED.name || '').trim(); if (!ED.name) return toast('Give the card a name.'); if (!ED.rewards.length) return toast('Add at least one reward.');
+function saveCard() { const st = myStore(); ED.name = (ED.name || '').trim(); if (!ED.name) return toast('Give the card a name.'); if (!ED.rewards.length) return toast('Add at least one reward.'); ED.products = ED.products.filter(x => (x.name || '').trim());
   const c = { ...ED }; delete c.isNew; const i = st.cards.findIndex(x => x.id === c.id); if (i >= 0) st.cards[i] = c; else st.cards.push(c); save(); ED = null; go('store'); toast('Card saved'); }
 
 /* customer */
@@ -526,15 +588,17 @@ V.cust = () => { const wa = S.cust; if (S.role !== 'cust' || !wa) return V.custL
   const L = custCards(wa), i = Math.max(0, Math.min(S.ci || 0, L.length - 1)), full = !!S.full;
   let body = '', rows = [];
   if (!L.length) body = '<div class="note">No cards yet. Join a store below, or order from one.</div>';
-  else { const { st, c, m } = L[i], pos = m.u % (c.size * 100), cyc = Math.floor(m.u / (c.size * 100)), act = m.rewards.filter(r => !r.used && r.exp > Date.now()), code = memberCode(wa, c.id);
+  else { const { st, c, m } = L[i], pos = m.u % (c.size * 100), cyc = Math.floor(m.u / (c.size * 100)), act = m.rewards.filter(r => !r.used && r.exp > Date.now()), code = memberCode(wa, c.id), pts = c.kind === 'points', bal = Math.floor((m.u - (m.spent || 0)) / 100);
     TAP = c.tap; const soon = c.remind.on ? act.filter(r => r.exp - Date.now() <= c.remind.days * 864e5).sort((a, b) => a.exp - b.exp)[0] : null;
-    body = `<div class="ly-cardw${full ? ' full' : ''}">${(LYP = cardCfg(c, wa), lyCardHtml({ pos, code, name: cu.name, rewards: act, cfg: LYP }))}</div>
-    ${L.length > 1 ? `<div class="ly-sw" role="tablist" aria-label="Your cards">${L.map((x, k) => `<button type="button" role="tab" aria-selected="${k === i}" class="ly-swb ${k === i ? 'on' : ''}" onclick="go('cust',{ci:${k}})"><span>${esc(x.c.icon)}</span>${esc(x.c.name)}<small>${lyFmtS(x.m.u % (x.c.size * 100))}/${x.c.size}</small></button>`).join('')}</div>` : ''}
-    <div class="ly-meta"><span>${esc(st.name)} · ${cyc > 0 ? 'Card ' + (cyc + 1) + ' · ' : ''}${lyFmtS(pos)} of ${c.size} stamps</span><button type="button" class="ly-fs" onclick="go('cust',{full:${!full}})">${full ? 'Framed card' : 'Full screen'}</button></div>`;
+    body = `<div class="ly-cardw${full ? ' full' : ''}">${pts ? pointsCard(c, wa, bal, code) : (LYP = cardCfg(c, wa), lyCardHtml({ pos, code, name: cu.name, rewards: act, cfg: LYP }))}</div>
+    ${L.length > 1 ? `<div class="ly-sw" role="tablist" aria-label="Your cards">${L.map((x, k) => `<button type="button" role="tab" aria-selected="${k === i}" class="ly-swb ${k === i ? 'on' : ''}" onclick="go('cust',{ci:${k}})"><span>${esc(x.c.icon)}</span>${esc(x.c.name)}<small>${x.c.kind === 'points' ? Math.floor((x.m.u - (x.m.spent || 0)) / 100) + ' pts' : lyFmtS(x.m.u % (x.c.size * 100)) + '/' + x.c.size}</small></button>`).join('')}</div>` : ''}
+    <div class="ly-meta"><span>${esc(st.name)} · ${pts ? bal + ' points' : (cyc > 0 ? 'Card ' + (cyc + 1) + ' · ' : '') + lyFmtS(pos) + ' of ' + c.size + ' stamps'}</span><button type="button" class="ly-fs" onclick="go('cust',{full:${!full}})">${full ? 'Framed card' : 'Full screen'}</button></div>`;
     if (soon) rows.push(row('⏳', `Reward ends in <span data-exp="${soon.exp}">${fmtLeft(soon.exp - Date.now())}</span>`, `${esc(soon.icon + ' ' + soon.name)} · <b class="ly-cc">${esc(soon.code)}</b> · tap to copy`, 'warn', `lyCopy('${soon.code}')`));
+    for (const k of (m.claims || []).filter(k => k.exp > Date.now())) rows.push(row('✋', `+${lyFmtS(k.u)} ${pts ? 'points' : 'stamps'} waiting`, `${esc(k.branch)} · claim within <span data-exp="${k.exp}">${fmtLeft(k.exp - Date.now())}</span>`, 'warn', '', `<button type="button" class="bt s" onclick="event.stopPropagation();claimIt('${st.id}','${c.id}','${k.id}')">Claim</button>`));
+    if (pts) for (const r of c.rewards) rows.push(row(esc(r.icon), esc(r.name) + ' · ' + r.cost + ' pts', `${esc(rtName(r.type))}${r.type === 'discount' ? ' ' + (r.vt === 'amt' ? rp(r.val) : r.val + '%') : ''}${r.min ? ' · min ' + rp(r.min) : ''}${bal < r.cost ? ' · ' + (r.cost - bal) + ' more points' : ''}`, '', '', bal >= r.cost ? `<button type="button" class="bt s" onclick="event.stopPropagation();redeem('${st.id}','${c.id}','${r.id}')">Use</button>` : ''));
     rows.push(row('📷', 'Scan QR', 'Tap to scan the slip in your bag, or type its code', '', 'scanOpen()', '<span class="ly-chev">›</span>'));
     act.filter(r => r !== soon).forEach(r => rows.push(row(esc(r.icon), esc(r.name), `<b class="ly-cc">${esc(r.code)}</b> · tap to copy · ${esc(rtName(r.type))}${r.type === 'discount' ? ' ' + (r.vt === 'amt' ? rp(r.val) : r.val + '%') : ''}${r.min ? ' · min ' + rp(r.min) : ''} · until ${new Date(r.exp).toLocaleDateString()}${SHOP_ONLY(r.type) ? ' · store website or till only' : ''}`, '', `lyCopy('${r.code}')`)));
-    const last = (m.log || []).slice(-1)[0]; if (last) rows.push(row('🛵', 'Last stamp earned', `+${lyFmtS(last.u)} · ${esc(last.branch)} · ${new Date(last.at).toLocaleString()}`, 'info'));
+    const last = (m.log || []).slice(-1)[0]; if (last) rows.push(row('🛵', pts ? 'Last points earned' : 'Last stamp earned', `+${lyFmtS(last.u)} · ${esc(last.branch)} · ${new Date(last.at).toLocaleString()}`, 'info'));
   }
   const others = DB.stores.filter(s => s.status === 'approved' && s.cards.length && !((cu.joined || []).includes(s.id)));
   const nAlerts = alerts(wa).filter(a => a.n).length;
@@ -544,13 +608,14 @@ V.cust = () => { const wa = S.cust; if (S.role !== 'cust' || !wa) return V.custL
   ${S.sheet ? sheetHtml(wa, L, i) : ''}</div>`; };
 const row = (ic, t, sm, cls, click, act) => `<div class="ly-row${cls ? ' ' + cls : ''}${click ? ' tap' : ''}" ${click ? `onclick="${click}" role="button" tabindex="0"` : ''}><div class="ly-ric">${ic}</div><div class="ly-rt"><b>${t}</b>${sm ? `<small>${sm}</small>` : ''}</div>${act || ''}</div>`;
 function sheet(k) { go('cust', { sheet: S.sheet === k ? '' : k }); }
-function alerts(wa) { const out = []; for (const { c, m } of custCards(wa)) { for (const r of m.rewards.filter(r => !r.used && r.exp > Date.now())) { const soon = c.remind.on && r.exp - Date.now() <= c.remind.days * 864e5; out.push({ n: soon || Date.now() - r.at < 7 * 864e5, ic: soon ? '⏳' : r.icon, t: soon ? 'Reward ends soon' : 'Reward unlocked', s: c.name + ' · ' + r.name + ' · ' + r.code }); } const l = (m.log || []).slice(-1)[0]; if (l && Date.now() - l.at < 864e5) out.push({ n: true, ic: '🥐', t: 'Stamp added +' + lyFmtS(l.u), s: c.name + ' · ' + l.branch }); } return out; }
+function alerts(wa) { const out = []; for (const { c, m } of custCards(wa)) { for (const r of m.rewards.filter(r => !r.used && r.exp > Date.now())) { const soon = c.remind.on && r.exp - Date.now() <= c.remind.days * 864e5; out.push({ n: soon || Date.now() - r.at < 7 * 864e5, ic: soon ? '⏳' : r.icon, t: soon ? 'Reward ends soon' : 'Reward unlocked', s: c.name + ' · ' + r.name + ' · ' + r.code }); } const l = (m.log || []).slice(-1)[0]; if (l && Date.now() - l.at < 864e5) out.push({ n: true, ic: '🥐', t: 'Stamp added +' + lyFmtS(l.u), s: c.name + ' · ' + l.branch }); for (const k of (m.claims || []).filter(k => k.exp > Date.now())) out.push({ n: true, ic: '✋', t: 'Waiting to claim +' + lyFmtS(k.u), s: c.name + ' · ' + k.branch }); } return out; }
 function sheetHtml(wa, L, i) { const k = S.sheet, cu = DB.customers[wa] || {}; let t = '', h = '';
   if (k === 'alerts') { t = 'Alerts'; h = alerts(wa).map(a => `<div class="ly-msg${a.n ? ' n' : ''}"><i>${esc(a.ic)}</i><div><b>${esc(a.t)}</b><small>${esc(a.s)}</small></div></div>`).join('') || '<p class="muted">Nothing new.</p>'; }
   else if (k === 'history') { t = 'History'; const H = []; for (const { c, m } of L) for (const l of (m.log || [])) H.push({ ...l, card: c.name }); h = H.sort((a, b) => b.at - a.at).slice(0, 30).map(l => `<div class="ly-msg"><i>🥐</i><div><b>+${lyFmtS(l.u)} · ${esc(l.card)}</b><small>${esc(l.branch)} · ${new Date(l.at).toLocaleString()}</small></div></div>`).join('') || '<p class="muted">No stamps yet.</p>'; }
   else if (k === 'settings') { t = 'Settings'; const cur = L[i]; h = `<label class="lb" for="snm">Your name on the card</label><div class="inl"><input class="in" id="snm" maxlength="40" value="${esc(cu.name || '')}"><button class="bt s" onclick="rename()">Save</button></div>`;
     if (cur && cur.c.lookOn) { const lk = ((cu.look || {})[cur.c.id]) || {}, s0 = lk.s || cur.c.style, p0 = lk.p || cur.c.pal; h += `<h3>Card look · ${esc(cur.c.name)}</h3><div class="chips">${LY_STYLES.map(s => `<button type="button" class="chip ${s0 === s.id ? 'on' : ''}" onclick="setLook('${cur.c.id}','${s.id}',null)">${esc(s.id.charAt(0).toUpperCase() + s.id.slice(1))}</button>`).join('')}</div><div class="chips" style="margin-top:8px">${LY_PALS.map(p => `<button type="button" class="sw ${p0 === p.id ? 'on' : ''}" aria-label="${esc(p.name)}" title="${esc(p.name)}" onclick="setLook('${cur.c.id}',null,'${p.id}')"><i style="background:${p.bg}"></i><i style="background:${p.accent}"></i></button>`).join('')}</div><button class="bt s g" style="margin-top:10px" onclick="setLook('${cur.c.id}','','')">Use the store's look</button>`; }
     else if (cur) h += `<p class="muted">${esc(cur.c.name)} keeps the store's own look.</p>`;
+    h += `<h3>Stamps from delivery apps</h3><label class="ck"><input type="checkbox" ${cu.autoStamp !== false ? 'checked' : ''} onchange="DB.customers[S.cust].autoStamp=this.checked;save()"> Add them automatically (off: they wait for you to tap Claim)</label>`;
     h += `<div class="foot2"><button class="bt s g" onclick="logoutTap(this)">🚪 Log out</button></div>`; }
   return `<div class="ly-scrim" onclick="sheet('${k}')"></div><div class="ly-sheet" role="dialog" aria-label="${esc(t)}"><h4>${esc(t)}<button type="button" onclick="sheet('${k}')" aria-label="Close">✕</button></h4>${h}</div>`; }
 function rename() { const v = ($('#snm').value || '').trim(); if (!v) return; DB.customers[S.cust].name = v; save(); draw(); toast('Name updated'); }
@@ -568,11 +633,10 @@ function scanOpen() { const L = custCards(S.cust), cur = L[Math.max(0, Math.min(
 function scanGo() { let v = ($('#scode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v.length === 8) v = v.slice(0, 4) + '-' + v.slice(4); const sl = DB.slips[v], err = $('#serr');
   const bad = m => { err.textContent = '⚠️ ' + m; const i = $('#scode'); i.classList.remove('ly-shake'); void i.offsetWidth; i.classList.add('ly-shake'); };
   if (!sl) return bad('Invalid code. Ask the store for your slip.'); if (sl.used) return bad(sl.used === S.cust ? 'You already used this slip.' : 'This slip was already used by another number.'); if (sl.exp < Date.now()) return bad('This slip has expired.');
-  const st = storeById(sl.store); const r = stamp(st, S.cust, sl.bid, sl); if (!r.ok) return bad(r.why); sl.used = S.cust; save(); $('#scan').remove();
-  const L = custCards(S.cust), k = L.findIndex(x => x.c.id === r.card.id); go('cust', { ci: Math.max(0, k), sheet: '' }); toast('+' + lyFmtS(r.u) + ' stamp on ' + r.card.name + (r.fresh.length ? ' · reward unlocked!' : '')); }
+  const st = storeById(sl.store); const r = stamp(st, S.cust, sl.bid, sl, true); if (!r.ok) return bad(r.why); sl.used = S.cust; save(); $('#scan').remove();
+  const L = custCards(S.cust), k = L.findIndex(x => x.c.id === r.card.id); go('cust', { ci: Math.max(0, k), sheet: '' }); toast('+' + lyFmtS(r.u) + ' ' + unitName(r.card) + ' on ' + r.card.name + (r.fresh.length ? ' · reward unlocked!' : '')); }
 
 function draw() { const v = V[S.view] || V.home; $('#app').innerHTML = v(); }
 draw();
-
 </script>
 </body></html>
