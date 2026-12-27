@@ -54,7 +54,7 @@ C1 to C3 also need changes in the other repos. Those are built in those repos' o
 
 ## 3. Gaps found in the demo (read in the code, 2026-12-27)
 
-These are gaps in the **argos demo only**. Sarang's live Royal Sarbut handles both correctly.
+These are gaps in the **argos demo only**. Sarang's own notes (`dev` branch) say its Royal Sarbut handles the first two.
 
 - [ ] **A reward is never marked used.** The customer gets a code, but no store screen accepts one, so a reward only ends by its date.
 - [ ] **The store's "Give a stamp" form has no order number.** Sending the same order twice stamps twice. (A QR slip is safe: it works once.)
